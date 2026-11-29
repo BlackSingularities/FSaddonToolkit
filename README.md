@@ -1,12 +1,25 @@
-# FS Addon Toolkit
+<!-- header:start -->
+<h1 align="center">FS Addon Toolkit</h1>
 
-<!-- posters:start -->
 <p align="center">
-  <img src="docs/posters/windows.png" alt="FS Addon Toolkit – Windows" width="460">
+  <a href="https://redzikowski.com/portfolio/fsaddontoolkit"><img src="docs/readme/icon.png" alt="FS Addon Toolkit" width="128" height="128"></a>
 </p>
 
-<p align="center"><a href="https://redzikowski.com/portfolio/fsaddontoolkit">redzikowski.com/portfolio/fsaddontoolkit</a></p>
-<!-- posters:end -->
+<p align="center">
+  <strong>Dodatki do Microsoft Flight Simulator 2024 włączane jednym kliknięciem – z bibliotek na dowolnych dyskach, z miniaturami, mapą lotnisk, profilami i planem lotu.</strong><br>
+  <em>Dodatki do Microsoft Flight Simulator 2024 włączane jednym kliknięciem – z bibliotek na dowolnych dyskach, z miniaturami, mapą lotnisk, profilami i planem lotu.</em>
+</p>
+
+<p align="center">
+  <a href="https://redzikowski.com/portfolio/fsaddontoolkit"><img alt="download" src="https://img.shields.io/github/v/release/BlackSingularities/FSaddonToolkit?label=download&color=fe7d37&filter=v*"></a>
+  <a href="https://buycoffee.to/adamredzikowski"><img alt="support buycoffee.to" src="https://img.shields.io/badge/support-buycoffee.to-ff5f5f"></a>
+  <img alt="Windows 10+" src="https://img.shields.io/badge/Windows-10%2B-0078D4">
+</p>
+
+<p align="center">
+  <img src="docs/readme/screenshot-1.webp" alt="Pulpit: aktywne dodatki, kategorie, profile i wolne miejsce na dyskach" width="860">
+</p>
+<!-- header:end -->
 
 Menedżer dodatków **Community** dla **Microsoft Flight Simulator 2024** (i 2020) na Windows, napisany w **Rust + Tauri 2**.
 
@@ -98,3 +111,13 @@ Nowe wydanie powstaje wyłącznie po wypchnięciu tagu wersji (`v1.2.3`) – wor
 MIT. Baza lotnisk: [OurAirports](https://ourairports.com/data/) (domena publiczna). Mapa: Leaflet (BSD-2), podkłady Esri i OpenStreetMap. Ikony: Lucide (ISC).
 
 Microsoft Flight Simulator jest znakiem towarowym Microsoft Corporation. Projekt nie jest powiązany z Microsoft ani Asobo Studio.
+
+## Plakaty
+
+<!-- posters:start -->
+<p align="center">
+  <img src="docs/posters/windows.png" alt="FS Addon Toolkit – Windows" width="460">
+</p>
+
+<p align="center"><a href="https://redzikowski.com/portfolio/fsaddontoolkit">redzikowski.com/portfolio/fsaddontoolkit</a></p>
+<!-- posters:end -->
