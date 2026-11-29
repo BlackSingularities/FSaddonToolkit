@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Dodatki do Microsoft Flight Simulator 2024 włączane jednym kliknięciem – z bibliotek na dowolnych dyskach, z miniaturami, mapą lotnisk, profilami i planem lotu.</strong><br>
-  <em>Dodatki do Microsoft Flight Simulator 2024 włączane jednym kliknięciem – z bibliotek na dowolnych dyskach, z miniaturami, mapą lotnisk, profilami i planem lotu.</em>
+  <em>Microsoft Flight Simulator 2024 add-ons switched on with one click – from libraries on any drive, with thumbnails, an airport map, profiles and a flight plan.</em>
 </p>
 
 <p align="center">
