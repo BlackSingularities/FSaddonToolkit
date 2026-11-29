@@ -31,7 +31,34 @@
         "profile i tryb lekki",
         "MSFS 2024 i 2020"
       ],
-      "meta": "Windows 10 i 11 · Steam i Microsoft Store"
+      "meta": "Windows 10 i 11 · Steam i Microsoft Store",
+      "en": {
+        "file": "windows-en.png",
+        "title": "MSFS add-ons *in one click*",
+        "lead": "Aircraft, airports and scenery from any drive – with thumbnails, an airport map, profiles and a flight plan.",
+        "features": [
+          "libraries on any drive",
+          "no administrator rights",
+          "airport map from BGL files",
+          "profiles and light mode",
+          "MSFS 2024 and 2020"
+        ],
+        "meta": "Windows 10 and 11 · Steam and Microsoft Store",
+        "shots": [
+          {
+            "caption": "Add-ons"
+          },
+          {
+            "caption": "Dashboard"
+          },
+          {
+            "caption": "Airport map"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "en": {
+    "label": "add-on manager for MSFS 2024"
+  }
 }
