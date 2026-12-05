@@ -1,5 +1,9 @@
 # Zmiany
 
+## 1.8.1
+
+- Obok „Postaw kawę” jest teraz także link PayPal do wsparcia rozwoju.
+
 ## 1.8.0
 
 - Krzyżyk w polu wyszukiwania (Dodatki, Oficjalne) czyści je jednym kliknięciem.
