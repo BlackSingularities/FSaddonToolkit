@@ -739,3 +739,18 @@ mod real {
         assert_eq!(c.entries["pkg"].1.airports[0].icao, "EPWA");
     }
 }
+
+#[cfg(test)]
+mod probe {
+    #[test]
+    #[ignore]
+    fn probe_deep() {
+        use rayon::prelude::*;
+        use std::os::windows::fs::MetadataExt;
+        let lib = std::env::var("FSAT_LIB").unwrap();
+        let pk = crate::package::find_packages(std::path::Path::new(&lib), 3);
+        let t = std::time::Instant::now();
+        let n: u64 = pk.par_iter().map(|p| walkdir::WalkDir::new(p).into_iter().filter_map(Result::ok).filter_map(|e| e.metadata().ok()).map(|m| m.last_write_time() ^ m.file_size()).fold(0u64, |a, b| a.wrapping_mul(31).wrapping_add(b))).reduce(|| 0, |a, b| a ^ b);
+        println!("deep {} pakietów: {} ms ({n})", pk.len(), t.elapsed().as_millis());
+    }
+}
