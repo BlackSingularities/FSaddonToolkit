@@ -2026,7 +2026,7 @@ function viewSettings(v) {
       ${row(esc(t('dataDir')), `<span class="mono selectable">${esc(S.info.dataDir)}</span>`, `<button class="btn sm icon" data-open-path="${esc(S.info.dataDir)}">${icon('folder')}</button>`)}
       ${row(esc(t('airportDb')), esc(t('airportDbD', nf().format(S.info.airports))), '')}
       ${row(esc(t('feedback')), esc(t('feedbackD')), `<button class="btn sm" id="st-feedback">${icon('note')}${esc(t('feedback'))}</button>`)}
-      ${row(esc(t('author')), 'Adam Rędzikowski · <a href="#" id="st-site">redzikowski.com</a> · <a href="#" id="st-mail">kontakt@redzikowski.com</a>', `<button class="btn sm" id="st-coffee">${icon('coffee')}${esc(t('coffee'))}</button>`)}
+      ${row(esc(t('author')), 'Adam Rędzikowski · <a href="#" id="st-site">redzikowski.com</a> · <a href="#" id="st-mail">kontakt@redzikowski.com</a>', `<button class="btn sm" id="st-coffee">${icon('coffee')}${esc(t('coffee'))}</button> <button class="btn sm" id="st-paypal">PayPal</button>`)}
     </div></div>`;
   $$('[data-swk]', v).forEach((b) => (b.onclick = () => { const k = b.dataset.swk; s[k] = !s[k]; b.classList.toggle('on', s[k]); persist(); }));
   $$('[data-open-path]', v).forEach((b) => (b.onclick = () => opener.openPath(b.dataset.openPath).catch((e) => toast(errMsg(e), 'bad'))));
@@ -2106,6 +2106,7 @@ function viewSettings(v) {
   $('#st-site').onclick = (e) => { e.preventDefault(); opener.openUrl('https://redzikowski.com'); };
   $('#st-mail').onclick = (e) => { e.preventDefault(); opener.openUrl('mailto:kontakt@redzikowski.com'); };
   $('#st-coffee').onclick = () => opener.openUrl('https://buycoffee.to/adamredzikowski');
+  $('#st-paypal').onclick = () => opener.openUrl('https://paypal.me/AdamRedzikowski');
   $('#st-feedback').onclick = () => openFeedback();
 }
 function applyTheme() {
