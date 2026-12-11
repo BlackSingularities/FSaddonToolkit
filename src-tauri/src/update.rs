@@ -11,8 +11,7 @@ pub fn install_kind() -> &'static str {
     }
     let Ok(exe) = std::env::current_exe() else { return "installed" };
     let dir = exe.parent().map(Path::to_path_buf).unwrap_or_default();
-    // Instalator NSIS zostawia deinstalator obok programu, MSI instaluje do Program Files.
-    if dir.join("uninstall.exe").exists() || dir.join("Uninstall.exe").exists() {
+    if has_uninstaller(&dir) {
         return "installed";
     }
     let in_program_files = ["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"]
@@ -24,6 +23,12 @@ pub fn install_kind() -> &'static str {
     } else {
         "portable"
     }
+}
+
+/// Instalator zostawia deinstalator obok programu: Inno Setup `unins000.exe`, dawny NSIS (do 1.8.1)
+/// `uninstall.exe`. MSI instaluje do Program Files.
+fn has_uninstaller(dir: &Path) -> bool {
+    ["unins000.exe", "uninstall.exe"].iter().any(|n| dir.join(n).exists())
 }
 
 /// Końcówka nazwy pliku w wydaniu odpowiadająca rodzajowi instalacji.
@@ -165,6 +170,19 @@ mod tests {
         );
         assert!("FSAddonToolkit_1.0.12_portable.exe".ends_with(asset_suffix("portable")));
         assert!("FSAddonToolkit_1.0.12_x64-setup.exe".ends_with(asset_suffix("installed")));
+    }
+
+    #[test]
+    fn uninstaller_marks_installed_copy() {
+        let dir = std::env::temp_dir().join(format!("fsat-kind-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(!has_uninstaller(&dir));
+        for name in ["unins000.exe", "uninstall.exe"] {
+            std::fs::write(dir.join(name), b"x").unwrap();
+            assert!(has_uninstaller(&dir), "{name}");
+            std::fs::remove_file(dir.join(name)).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

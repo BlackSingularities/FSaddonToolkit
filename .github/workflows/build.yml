@@ -53,10 +53,32 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe "dist/FSAddonToolkit_${APP_VERSION}_x64-setup.exe"
           cp src-tauri/target/release/bundle/msi/*.msi "dist/FSAddonToolkit_${APP_VERSION}_x64.msi"
           cp src-tauri/target/release/fs-addon-toolkit.exe "dist/FSAddonToolkit_${APP_VERSION}_portable.exe"
           ls -la dist
+      - name: Instalator (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$env:APP_VERSION" installer\FSAddonToolkit.iss
+          if ($LASTEXITCODE -ne 0) { throw "Instalator nie powstał" }
+      - name: Test aktualizacji ze starego instalatora (NSIS 1.8.1, inny folder)
+        shell: pwsh
+        run: |
+          $old = "$env:RUNNER_TEMP\old-setup.exe"; $dir = "C:\Testy FS\FS Addon Toolkit"
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v1.8.1/FSAddonToolkit_1.8.1_x64-setup.exe" -OutFile $old
+          Start-Process $old -ArgumentList "/S /D=$dir" -Wait
+          if (-not (Test-Path "$dir\uninstall.exe")) { throw "Stara wersja się nie zainstalowała" }
+          $p = Start-Process "dist\FSAddonToolkit_${env:APP_VERSION}_x64-setup.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Instalator: kod $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\unins000.exe")) { throw "Nowa wersja nie trafiła do starego folderu" }
+          if (Test-Path "$dir\uninstall.exe") { throw "Został stary deinstalator" }
+          if (Test-Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FS Addon Toolkit") { throw "Został stary wpis w Aplikacjach" }
+          $v = (Get-Item "$dir\fs-addon-toolkit.exe").VersionInfo.ProductVersion
+          if ($v -ne $env:APP_VERSION) { throw "Zainstalowana wersja: $v" }
+          $q = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /NORESTART" -Wait -PassThru
+          if ($q.ExitCode -ne 0) { throw "Deinstalator: kod $($q.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows

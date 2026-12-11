@@ -1,4 +1,4 @@
-# Paczka ZIP na flightsim.to: instalator NSIS z wydania na GitHubie + README.txt.
+# Paczka ZIP na flightsim.to: instalator z wydania na GitHubie + README.txt.
 # Użycie: docs/flightsimto/make-zip.ps1 [wersja]   (domyślnie plik VERSION)
 param([string]$Version)
 $ErrorActionPreference = 'Stop'

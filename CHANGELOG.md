@@ -1,5 +1,9 @@
 # Zmiany
 
+## 1.8.2
+
+- Nowy instalator (Inno Setup). Poprzedni niektóre antywirusy błędnie brały za złośliwy. Aktualizacja trafia do tego samego folderu, a ustawienia, profile i historia zostają.
+
 ## 1.8.1
 
 - Obok „Postaw kawę” jest teraz także link PayPal do wsparcia rozwoju.

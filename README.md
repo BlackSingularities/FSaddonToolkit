@@ -89,7 +89,7 @@ cd src-tauri && FSAT_LIB="H:\Dodatki" cargo test --release real_scan -- --ignore
 
 Biblioteki interfejsu (Leaflet, ikony Lucide) są skopiowane do `ui/vendor` i `ui/icons.js` skryptem `npm run vendor`. Bazę lotnisk odświeża `python scripts/build-airports.py`.
 
-Nowe wydanie powstaje wyłącznie po wypchnięciu tagu wersji (`v1.2.3`) – workflow `.github/workflows/build.yml` buduje instalator NSIS, MSI i wersję przenośną.
+Nowe wydanie powstaje wyłącznie po wypchnięciu tagu wersji (`v1.2.3`) – workflow `.github/workflows/build.yml` buduje instalator (Inno Setup), MSI i wersję przenośną.
 
 ## Struktura
 
