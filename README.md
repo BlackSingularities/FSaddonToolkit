@@ -102,10 +102,15 @@ Nowe wydanie powstaje wyłącznie po wypchnięciu tagu wersji (`v1.2.3`) – wor
 | `src-tauri/src/airports.rs` | wbudowana baza lotnisk i odgadywanie kodów z nazw |
 | `src-tauri/src/engine.rs` | skan, włączanie, wyłączanie, przenoszenie, cofanie |
 | `src-tauri/src/official.rs` | pakiety oficjalne w `Content.xml` |
+| `src-tauri/src/official_map.rs` | oficjalne lotniska edycji i World Update na mapie |
 | `src-tauri/src/health.rs` | kontrola kondycji |
 | `src-tauri/src/install.rs` | instalacja z archiwów i folderów |
 | `src-tauri/src/store.rs` | ustawienia, profile, historia (zapisy atomowe) |
 | `ui/` | interfejs (HTML, CSS, JavaScript bez bundlera) |
+
+## Podziękowania
+
+- Byron Swart (OzoneFly) – lotniska bez kodu ICAO, oficjalne lotniska z edycji i World Update na mapie, ignorowanie uwag w Zdrowiu. / *Airports without ICAO codes, official edition and World Update airports on the map, Health ignore/restore.*
 
 ## Licencja
 

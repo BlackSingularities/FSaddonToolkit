@@ -1,5 +1,13 @@
 # Zmiany
 
+## Następna wersja
+
+- Mapa pokazuje też lotniska bez kodu ICAO: prywatne lądowiska, lądowiska dla śmigłowców i lotniska własne. Wystarczy, że mają nazwę i współrzędne.
+- Lepsze rozpoznawanie kodu i nazwy lotniska: z historii zawartości, manifestu i nazwy folderu. Pakiety nawigacyjne Navigraph (CUSTOM_NAVDATA) nie trafiają na mapę.
+- Oficjalne, ręcznie robione lotniska z zainstalowanej edycji MSFS 2024 i z World Update 1–23 są na mapie niebieskie (zależnie od włączonych pakietów). Lotniska z Community: zielone, gdy włączone, i szare, gdy wyłączone.
+- Zdrowie: pojedyncze uwagi można zignorować i później przywrócić.
+- Te zmiany przygotował Byron Swart (OzoneFly). Dziękujemy!
+
 ## 1.8.2
 
 - Nowy instalator (Inno Setup). Poprzedni niektóre antywirusy błędnie brały za złośliwy. Aktualizacja trafia do tego samego folderu, a ustawienia, profile i historia zostają.
