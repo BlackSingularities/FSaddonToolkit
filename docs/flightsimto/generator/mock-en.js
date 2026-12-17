@@ -177,10 +177,13 @@
   };
   const lxgb = P('LXGB'); const egll = P('EGLL'); const kjfk = P('KJFK'); const gol = P('Global Object');
   const issues = [
-    { id: 'i1', severity: 'warn', kind: 'copies', title: 'Two copies of KSFO San Francisco International are enabled', detail: 'An older version is still linked from Community. Keep one copy so the sim loads the right scenery.', packages: [P('KSFO').id], paths: ['F:\\MSFS\\Community\\goldengate-ksfo-v1', P('KSFO').path], fix: 'disable-copies', fixLabel: '' },
-    { id: 'i2', severity: 'warn', kind: 'dependency', title: 'EPWA Warsaw Chopin needs a disabled dependency', detail: 'vistula-shared-assets is installed but must be enabled together with this airport.', packages: [P('EPWA').id, P('Vistula Shared').id], paths: [], fix: 'enable', fixLabel: '' },
-    { id: 'i3', severity: 'warn', kind: 'layout', title: 'Missing layout.json: LXGB Gibraltar', detail: 'Without layout.json the simulator may not load this package. It can be rebuilt from the files on disk.', packages: [lxgb.id], paths: [lxgb.path], fix: 'layout', fixLabel: '' },
-    { id: 'i4', severity: 'info', kind: 'archive', title: 'Archive left in Community: alpine-lodges-v2.zip', detail: 'Archives in Community are ignored by the simulator. Install it or move it to the Recycle Bin.', packages: [], paths: ['F:\\MSFS\\Community\\alpine-lodges-v2.zip'], fix: 'install', fixLabel: '' },
+    { id: 'i1', ignoreKey: 'k-i1', severity: 'warn', kind: 'copies', title: 'Two copies of KSFO San Francisco International are enabled', detail: 'An older version is still linked from Community. Keep one copy so the sim loads the right scenery.', packages: [P('KSFO').id], paths: ['F:\\MSFS\\Community\\goldengate-ksfo-v1', P('KSFO').path], fix: 'disable-copies', fixLabel: '' },
+    { id: 'i2', ignoreKey: 'k-i2', severity: 'warn', kind: 'dependency', title: 'EPWA Warsaw Chopin needs a disabled dependency', detail: 'vistula-shared-assets is installed but must be enabled together with this airport.', packages: [P('EPWA').id, P('Vistula Shared').id], paths: [], fix: 'enable', fixLabel: '' },
+    { id: 'i3', ignoreKey: 'k-i3', severity: 'warn', kind: 'layout', title: 'Missing layout.json: LXGB Gibraltar', detail: 'Without layout.json the simulator may not load this package. It can be rebuilt from the files on disk.', packages: [lxgb.id], paths: [lxgb.path], fix: 'layout', fixLabel: '' },
+    { id: 'i4', ignoreKey: 'k-i4', severity: 'info', kind: 'archive', title: 'Archive left in Community: alpine-lodges-v2.zip', detail: 'Archives in Community are ignored by the simulator. Install it or move it to the Recycle Bin.', packages: [], paths: ['F:\\MSFS\\Community\\alpine-lodges-v2.zip'], fix: 'install', fixLabel: '' },
+  ];
+  const ignored = [
+    { key: 'k-i5', ignoredAt: '', issue: { id: 'i5', ignoreKey: 'k-i5', severity: 'warn', kind: 'conflict', title: 'Two sceneries for LOWI Innsbruck are enabled', detail: 'Kept on purpose: the second package is a compatibility patch for the first one.', packages: [], paths: [], fix: '', fixLabel: '' } },
   ];
   const profiles = [
     { id: 'pr1', name: 'Europe Airliner Ops', note: 'A320neo + major European hubs', color: '#5cc4ff', packages: keysOf('A320neo Family', 'EGLL', 'LFPG', 'EDDF', 'EDDM', 'LSZH', 'LOWI', 'EPWA', 'EPKK', 'A320neo Aurora', 'A320neo Mistral', 'A320neo Vistula', 'Global Object', 'Airport Ground', 'Live Traffic'), officialDisabled: [], categories: [], created: '', updated: '' },
@@ -225,16 +228,17 @@
   };
   const search = (q) => { q = q.toUpperCase(); return APTS.filter((a) => a[0].startsWith(q)).slice(0, 6).map(([icao, name, city, country, lat, lon]) => ({ icao, name, city, country, lat, lon })); };
   const H = {
-    app_info: { version: '1.5.0', installKind: 'nsis', dataDir: 'C:\\Users\\Pilot\\AppData\\Roaming\\FS Addon Toolkit', airports: 78412 },
+    app_info: { version: '1.9.0', installKind: 'nsis', dataDir: 'C:\\Users\\Pilot\\AppData\\Roaming\\FS Addon Toolkit', airports: 78412 },
     get_settings: settings, save_settings: (a) => a.settings, installations: [installation], get_profiles: profiles, save_profiles: (a) => a.profiles,
-    scan, health: issues,
+    scan, health: issues, official_airport_markers: window.__OFFICIAL || { edition: 'Standard', airports: [] },
+    ignored_findings: ignored,
     sim_status: { running: false, disks: [{ mount: 'F:\\', name: 'Games', total: 2e12, free: 6.4e11 }, { mount: 'H:\\', name: 'Add-ons', total: 4e12, free: 1.9e12 }, { mount: 'D:\\', name: 'Data', total: 2e12, free: 3.1e11 }] },
     history, official_list: official, official_backups: [], package_details: (a) => ({ manifest: JSON.stringify({ dependencies: [], content_type: 'SCENERY', title: packages.find((p) => p.id === a.id)?.title, manufacturer: '', creator: packages.find((p) => p.id === a.id)?.creator, package_version: packages.find((p) => p.id === a.id)?.version, minimum_game_version: '1.37.19' }, null, 2), releaseNotes: '', dependents: a.id === gol.id ? [egll.id, kjfk.id] : [] }),
     simbrief_fetch: sb, thumb: (a) => a.path, airport_search: (a) => search(a.query), check_update: null, set_enabled: { changed: 1, skipped: 0, errors: [], batch: 'b9' },
   };
   window.__TAURI__ = {
     core: { invoke: async (cmd, args) => { const h = H[cmd]; if (h === undefined) { console.warn('mock: no', cmd); return null; } return typeof h === 'function' ? h(args) : structuredClone(h); }, convertFileSrc: (p) => p },
-    event: { listen: async () => () => {} }, app: { getVersion: async () => '1.5.0' },
+    event: { listen: async () => () => {} }, app: { getVersion: async () => '1.9.0' },
     webview: { getCurrentWebview: () => ({ onDragDropEvent: async () => () => {} }) },
     opener: { openPath: async () => {}, openUrl: async () => {} }, dialog: { open: async () => null, save: async () => null },
   };

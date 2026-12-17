@@ -1,10 +1,10 @@
-# Paczka ZIP na flightsim.to: instalator z wydania na GitHubie + README.txt.
+# Paczka ZIP na flightsim.to: wersja portable (.exe) z wydania na GitHubie + README.txt.
 # Użycie: docs/flightsimto/make-zip.ps1 [wersja]   (domyślnie plik VERSION)
 param([string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 if (-not $Version) { $Version = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim() }
-$setup = "FSAddonToolkit_${Version}_x64-setup.exe"
+$setup = "FSAddonToolkit_${Version}_portable.exe"
 $out = Join-Path $root 'flightsim-paczka'
 $stage = Join-Path $out 'zip'
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -22,4 +22,7 @@ $zip = Join-Path $out "FSAddonToolkit-$Version.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 Copy-Item (Join-Path $PSScriptRoot 'FSAddonToolkit-poster-*.png') $out
+New-Item -ItemType Directory -Force (Join-Path $out 'screenshots') | Out-Null
+Copy-Item (Join-Path $PSScriptRoot 'screenshots\*.png') (Join-Path $out 'screenshots')
+Copy-Item (Join-Path $PSScriptRoot 'DESCRIPTION.md') $out
 Write-Host "ok $zip"

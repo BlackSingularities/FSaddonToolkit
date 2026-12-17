@@ -6,7 +6,7 @@ Design and development: redzikowski.com
  WHAT'S INSIDE
 ==============================================================================
 
-  {SETUP}   Windows installer
+  {SETUP}   the program (portable, no installation)
   README.txt{PAD}   this file
 
 FS Addon Toolkit is a standalone Windows program.
@@ -17,13 +17,17 @@ Do NOT put it in your Community folder.
 ==============================================================================
 
 Requirements: Windows 10 or 11 (64-bit), MSFS 2024 and/or 2020
-(Steam or Microsoft Store). WebView2 is built into Windows 11; on
-Windows 10 the installer downloads it if it is missing.
+(Steam or Microsoft Store), and WebView2. WebView2 is built into
+Windows 11 and comes with Edge on most Windows 10 PCs; if the program
+does not start, install it from
+https://developer.microsoft.com/microsoft-edge/webview2/
 
-1. Run {SETUP} and follow the installer.
+There is no installer. The ZIP contains a single program file.
+
+1. Extract {SETUP} to any folder you like, for example
+   C:\Tools\FS Addon Toolkit (NOT the Community folder), and run it.
    If Windows SmartScreen warns about the file: More info -> Run anyway.
-   The installer asks for administrator rights once, because it installs
-   to Program Files. The program itself runs without them.
+   No administrator rights are needed.
 2. Start FS Addon Toolkit. Your simulator is detected automatically
    from UserCfg.opt.
 3. In Settings, add the folders where you keep your add-ons as
@@ -31,6 +35,17 @@ Windows 10 the installer downloads it if it is missing.
    MSFS Addons Linker) are picked up and offered automatically.
 4. Switch add-ons on and off, then launch the sim straight from the
    toolkit.
+
+==============================================================================
+ NEW IN {VERSION}
+==============================================================================
+
+- The map now shows airports without an ICAO code too: private
+  airfields, helipads and custom airports.
+- Official handcrafted airports from your MSFS 2024 edition and from
+  World Updates 1-23 appear on the map in blue.
+- Health: individual findings can be ignored and restored later.
+These improvements were contributed by Byron Swart (OzoneFly). Thank you!
 
 ==============================================================================
  2. HOW IT WORKS
@@ -50,8 +65,7 @@ History or with Ctrl+Z.
 ==============================================================================
 
 - The toolkit checks for a new version at startup. It shows what's new
-  and installs the update over the current version (Windows asks for
-  administrator rights for the installer).
+  and replaces its own .exe with the new version in the same folder.
 - You can also check by hand: Settings -> Check for updates.
 - Your settings, profiles and history stay where they are
   (%APPDATA%\com.blacksingularities.fsaddontoolkit).
@@ -62,10 +76,12 @@ History or with Ctrl+Z.
  4. UNINSTALLING
 ==============================================================================
 
-Windows Settings -> Apps -> FS Addon Toolkit -> Uninstall.
+Just delete the .exe. Settings, profiles and history are kept in
+%APPDATA%\com.blacksingularities.fsaddontoolkit - delete that folder too
+if you want to remove everything.
 Links already created in Community stay in place and keep working.
 To remove them first, disable the add-ons in the toolkit (or use
-Light mode / an empty profile) before uninstalling.
+Light mode / an empty profile) before deleting the program.
 
 ==============================================================================
  5. FEEDBACK
@@ -86,15 +102,16 @@ Microsoft or Asobo Studio. Airport database: OurAirports (public domain).
  PO POLSKU
 ==============================================================================
 
-Uruchom {SETUP}. Gdy SmartScreen ostrzega:
-"Więcej informacji -> Uruchom mimo to". Instalator raz prosi o uprawnienia
-administratora (instalacja do Program Files); sam program działa bez nich.
+Bez instalatora: wypakuj {SETUP} do dowolnego folderu (nie do Community)
+i uruchom. Gdy SmartScreen ostrzega: "Więcej informacji -> Uruchom mimo
+to". Uprawnienia administratora nie są potrzebne.
 
 W Ustawieniach dodaj foldery z dodatkami jako biblioteki. Włączenie dodatku
 tworzy w Community łącze (junction) do jego folderu, wyłączenie usuwa tylko
 łącze - pliki nigdy nie są kopiowane ani kasowane. Nie wrzucaj programu do
 folderu Community.
 
-Aktualizacje: program sam sprawdza nowe wersje i instaluje je na miejscu
-starej - ustawienia, profile i historia zostają. Pobierasz tylko raz.
+Aktualizacje: program sam sprawdza nowe wersje i podmienia swój plik .exe
+na nowy - ustawienia, profile i historia zostają. Pobierasz tylko raz.
+Odinstalowanie: wystarczy usunąć plik .exe.
 Interfejs jest dostępny po polsku i po angielsku (Ustawienia).

@@ -6,11 +6,11 @@ FS Addon Toolkit – Community Add-on Manager for MSFS 2024 & 2020
 
 ## Short description
 
-Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map, switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights.
+Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map (official ones included), switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights, no installer: a single portable .exe.
 
 ## Tags
 
-add-on manager, community folder, utility, tool, profiles, scenery, airports, MSFS 2024, MSFS 2020, SimBrief
+add-on manager, portable, community folder, utility, tool, profiles, scenery, airports, MSFS 2024, MSFS 2020, SimBrief
 
 ---
 
@@ -19,6 +19,15 @@ add-on manager, community folder, utility, tool, profiles, scenery, airports, MS
 **Your Community folder, finally under control.**
 
 FS Addon Toolkit is a free, open-source add-on manager for Microsoft Flight Simulator 2024 and 2020 (Steam and Microsoft Store). Keep your add-ons on any drive, in as many libraries as you like, and decide with a single click what the simulator loads. Fewer active add-ons mean faster loading, less memory used and fewer conflicts, and nothing is ever copied or deleted along the way.
+
+### New in 1.9.0
+
+- **Airports without an ICAO code** now appear on the map: private airfields, helipads and custom airports are recognised by name and coordinates. The airport count of large Community folders can double.
+- **Official airports on the map:** the handcrafted airports of your MSFS 2024 edition and of World Updates 1–23 are shown in blue, next to your Community airports (green when enabled, grey when disabled). Disable a World Update and its markers disappear.
+- **Health – Ignore and Restore:** hide a finding you know about (for example an intentional compatibility patch) and bring it back at any time.
+- Navigraph navdata packages (`CUSTOM_NAVDATA`) are no longer shown as airports.
+
+These improvements were contributed by **Byron Swart (OzoneFly)**. Thank you!
 
 ### How it works
 
@@ -41,7 +50,8 @@ On first launch the toolkit reads your existing links (for example from MSFS Add
 - A clear "library → link → Community" diagram, `manifest.json` and release notes
 
 **Airport map**
-- Every airport from your scenery on a world map, read directly from the BGL files. Names are matched against a built-in database of 78,000 airports.
+- Every airport from your scenery on a world map, read directly from the BGL files, including airfields and helipads without an ICAO code. Names are matched against a built-in database of 78,000 airports.
+- Official handcrafted airports of your MSFS 2024 edition and World Updates shown in blue
 - Enable or disable airports from the map, box-select a whole region and switch it on at once
 - Dark, light, OpenStreetMap and satellite base maps, with an optional precipitation radar overlay (RainViewer)
 
@@ -63,6 +73,7 @@ On first launch the toolkit reads your existing links (for example from MSFS Add
 **Health check**
 - Finds broken links, packages unpacked one folder too deep (fixed with one click), folders without a manifest, archives left in Community, duplicates and multiple enabled copies, disabled or missing dependencies, conflicting sceneries for the same airport and unavailable libraries
 - Rebuilds a missing `layout.json` the same way MSFSLayoutGenerator does
+- Ignore a finding you expect and restore it later
 
 **Install and move**
 - Install from ZIP, RAR and 7z archives (RAR and 7z through 7-Zip or Windows 11's built-in `tar`) or from folders, even by dragging them onto the window
@@ -84,17 +95,19 @@ On first launch the toolkit reads your existing links (for example from MSFS Add
 
 ### Requirements
 
-- Windows 10 or 11 (64-bit) with WebView2, which is built into Windows 11
+- Windows 10 or 11 (64-bit) with WebView2, which is built into Windows 11 and comes with Edge on most Windows 10 PCs
 - Microsoft Flight Simulator 2024 and/or 2020, Steam or Microsoft Store edition
 
 ### Installation
 
-1. Download the archive and run the installer inside (`FSAddonToolkit_x.y.z_x64-setup.exe`). If SmartScreen warns about it, choose More info → Run anyway.
+1. Download the archive and extract `FSAddonToolkit_x.y.z_portable.exe` to any folder you like (not Community). There is no installer: just run the .exe. If SmartScreen warns about it, choose More info → Run anyway.
 2. Start **FS Addon Toolkit**. Your simulator installation is detected automatically from `UserCfg.opt`.
 3. In **Settings**, add the folders where you keep your add-ons as libraries. Existing links in Community are picked up and offered automatically.
 4. Switch add-ons on and off, and launch the sim straight from the toolkit.
 
 Do **not** put this tool in your Community folder. It is a standalone Windows application.
+
+**Updates:** the toolkit checks for new versions at startup and replaces its own .exe – your settings, profiles and history stay. **Uninstalling:** delete the .exe (settings live in `%APPDATA%\com.blacksingularities.fsaddontoolkit`).
 
 ### FAQ
 
@@ -129,11 +142,11 @@ Found a bug or have an idea? Use **Report a problem or suggest a feature** in th
 | `02-dashboard.png` | Dashboard: what is loaded, how much space it takes and what needs attention |
 | `03-airport-details.png` | Package details: gallery, library-to-Community link, profiles and an airport mini-map |
 | `04-aircraft-details.png` | Aircraft with their liveries: enable every livery at once |
-| `05-map.png` | Every airport you own on one map, read straight from the scenery files |
+| `05-map.png` | Every airport on one map: official handcrafted airports in blue, your Community airports in green and grey |
 | `06-prepare-flight.png` | Prepare a flight: import from SimBrief and keep only the scenery along your route |
 | `07-profiles.png` | Profiles: switch complete setups with a preview of every change |
 | `08-airports-by-country.png` | Airports grouped by country, with one switch per country |
-| `09-health.png` | Health check: duplicates, missing dependencies and broken layouts, fixed in one click |
+| `09-health.png` | Health check: fix problems in one click, or ignore the ones you expect and restore them later |
 | `10-official.png` | Official Marketplace and DLC content, toggled safely with automatic backups |
 | `11-light-list.png` | Light theme and compact table view |
 
