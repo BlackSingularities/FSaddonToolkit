@@ -1,6 +1,6 @@
 # Zmiany
 
-## Następna wersja
+## 1.9.0
 
 - Mapa pokazuje też lotniska bez kodu ICAO: prywatne lądowiska, lądowiska dla śmigłowców i lotniska własne. Wystarczy, że mają nazwę i współrzędne.
 - Lepsze rozpoznawanie kodu i nazwy lotniska: z historii zawartości, manifestu i nazwy folderu. Pakiety nawigacyjne Navigraph (CUSTOM_NAVDATA) nie trafiają na mapę.
