@@ -141,7 +141,11 @@ pub enum Op {
     /// Przeniesiono folder.
     Move { from: String, to: String },
     /// Zmieniono stan pakietu oficjalnego w Content.xml.
-    Official { name: String, from: String, to: String },
+    Official {
+        name: String,
+        from: String,
+        to: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -171,11 +175,17 @@ impl Store {
     }
 
     pub fn load<T: DeserializeOwned + Default>(&self, name: &str) -> T {
-        std::fs::read(self.path(name)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+        std::fs::read(self.path(name))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default()
     }
 
     pub fn save<T: Serialize>(&self, name: &str, value: &T) -> Result<(), String> {
-        write_atomic(&self.path(name), &serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?)
+        write_atomic(
+            &self.path(name),
+            &serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?,
+        )
     }
 
     pub fn settings(&self) -> Settings {
@@ -184,6 +194,17 @@ impl Store {
 
     pub fn profiles(&self) -> Vec<Profile> {
         self.load("profiles.json")
+    }
+
+    pub fn ignored_findings(&self) -> Vec<crate::health::IgnoredFinding> {
+        self.load("ignored-findings.json")
+    }
+
+    pub fn save_ignored_findings(
+        &self,
+        findings: &[crate::health::IgnoredFinding],
+    ) -> Result<(), String> {
+        self.save("ignored-findings.json", &findings.to_vec())
     }
 
     pub fn journal(&self) -> Vec<Entry> {
@@ -209,7 +230,8 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     let tmp = path.with_extension(format!("tmp{}", std::process::id()));
-    std::fs::write(&tmp, data).map_err(|e| tr!("Zapis {}: {e}", "Writing {}: {e}", path.display()))?;
+    std::fs::write(&tmp, data)
+        .map_err(|e| tr!("Zapis {}: {e}", "Writing {}: {e}", path.display()))?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
         tr!("Zapis {}: {e}", "Writing {}: {e}", path.display())

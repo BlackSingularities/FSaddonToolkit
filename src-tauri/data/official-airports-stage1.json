@@ -1,0 +1,1748 @@
+{
+  "edition": "Standard",
+  "standardAirportReferenceCount": 30,
+  "airports": [
+    {
+      "icao": "RJFU",
+      "name": "Nagasaki",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjfu-nagasaki"
+      ]
+    },
+    {
+      "icao": "RJCK",
+      "name": "Kushiro",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjck-kushiro"
+      ]
+    },
+    {
+      "icao": "RJTH",
+      "name": "Hachijojima",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjth-hachijojima"
+      ]
+    },
+    {
+      "icao": "RJX8",
+      "name": "Suwanosejima",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-rjx8-suwanosejima"
+      ],
+      "lat": 29.60624,
+      "lon": 129.70221,
+      "coordinateSource": "https://ourairports.com/airports/JP-0461/"
+    },
+    {
+      "icao": "ROKR",
+      "name": "Kerama",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-rokr-kerama"
+      ]
+    },
+    {
+      "icao": "RORS",
+      "name": "Shimojishima",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 1 – Japan"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-rors-shimojishima"
+      ]
+    },
+    {
+      "icao": "KATL",
+      "name": "Atlanta International",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 2 – United States"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-katl-atlanta"
+      ]
+    },
+    {
+      "icao": "KFHR",
+      "name": "Friday Harbor",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 2 – United States"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-kfhr-friday-harbor"
+      ]
+    },
+    {
+      "icao": "KDFW",
+      "name": "Dallas/Fort Worth International",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 2 – United States"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-kdfw-dallas-fort-worth"
+      ]
+    },
+    {
+      "icao": "KSWF",
+      "name": "Stewart International",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 2 – United States"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-kswf-stewartintl"
+      ]
+    },
+    {
+      "icao": "C53",
+      "name": "Lower Loon Creek",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 2 – United States"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-c53-lowerloon"
+      ],
+      "lat": 44.808667,
+      "lon": -114.808667,
+      "coordinateSource": "https://skyvector.com/airport/C53/Lower-Loon-Creek-Airport"
+    },
+    {
+      "icao": "EGPR",
+      "name": "Barra",
+      "country": "Scotland",
+      "worldUpdates": [
+        "World Update 3 – United Kingdom"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-egpr-barra"
+      ]
+    },
+    {
+      "icao": "EGGP",
+      "name": "Liverpool John Lennon",
+      "country": "England",
+      "worldUpdates": [
+        "World Update 3 – United Kingdom"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eggp-john-lennon"
+      ]
+    },
+    {
+      "icao": "EGHC",
+      "name": "Land's End",
+      "country": "England",
+      "worldUpdates": [
+        "World Update 3 – United Kingdom"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eghc-lands-end"
+      ]
+    },
+    {
+      "icao": "EGCB",
+      "name": "Manchester-Barton",
+      "country": "England",
+      "worldUpdates": [
+        "World Update 3 – United Kingdom"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-egcb-barton"
+      ]
+    },
+    {
+      "icao": "LFHM",
+      "name": "Megève Altiport",
+      "country": "France",
+      "worldUpdates": [
+        "World Update 4 – France and Benelux"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lfhm-megeve"
+      ]
+    },
+    {
+      "icao": "LFMN",
+      "name": "Nice Côte d'Azur",
+      "country": "France",
+      "worldUpdates": [
+        "World Update 4 – France and Benelux"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lfmn-nice"
+      ]
+    },
+    {
+      "icao": "EHRD",
+      "name": "Rotterdam The Hague",
+      "country": "Netherlands",
+      "worldUpdates": [
+        "World Update 4 – France and Benelux"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ehrd-rotterdam"
+      ]
+    },
+    {
+      "icao": "EKRN",
+      "name": "Bornholm",
+      "country": "Denmark",
+      "worldUpdates": [
+        "World Update 5 – Nordics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ekrn-bornholm"
+      ]
+    },
+    {
+      "icao": "ESSA",
+      "name": "Stockholm-Arlanda",
+      "country": "Sweden",
+      "worldUpdates": [
+        "World Update 5 – Nordics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-essa-arlanda"
+      ]
+    },
+    {
+      "icao": "EFVA",
+      "name": "Vaasa",
+      "country": "Finland",
+      "worldUpdates": [
+        "World Update 5 – Nordics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-efva-vaasa"
+      ]
+    },
+    {
+      "icao": "ENSB",
+      "name": "Svalbard",
+      "country": "Norway",
+      "worldUpdates": [
+        "World Update 5 – Nordics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ensb-svalbard"
+      ]
+    },
+    {
+      "icao": "BIIS",
+      "name": "Ísafjörður",
+      "country": "Iceland",
+      "worldUpdates": [
+        "World Update 5 – Nordics"
+      ],
+      "packageIds": [
+        "fs24-asobo-airport-biis-isafjordur"
+      ]
+    },
+    {
+      "icao": "EDHL",
+      "name": "Lübeck",
+      "country": "Germany",
+      "worldUpdates": [
+        "World Update 6 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-edhl-luebeck-blankensee"
+      ]
+    },
+    {
+      "icao": "EDDS",
+      "name": "Stuttgart",
+      "country": "Germany",
+      "worldUpdates": [
+        "World Update 6 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-edds-stuttgart"
+      ]
+    },
+    {
+      "icao": "EDXH",
+      "name": "Heligoland",
+      "country": "Germany",
+      "worldUpdates": [
+        "World Update 6 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-edxh-helgoland"
+      ]
+    },
+    {
+      "icao": "LOWK",
+      "name": "Klagenfurt",
+      "country": "Austria",
+      "worldUpdates": [
+        "World Update 6 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lowk-flughafen-klagenfurt"
+      ]
+    },
+    {
+      "icao": "LSZR",
+      "name": "St. Gallen-Altenrhein",
+      "country": "Switzerland",
+      "worldUpdates": [
+        "World Update 6 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lszr-altenrheinst-gallen"
+      ]
+    },
+    {
+      "icao": "YLRE",
+      "name": "Longreach",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 7 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ylre-longreach"
+      ]
+    },
+    {
+      "icao": "YMBT",
+      "name": "Mount Beauty",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 7 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ymbt-mountbeauty"
+      ]
+    },
+    {
+      "icao": "YPBO",
+      "name": "Paraburdoo",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 7 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ypbo-paraburdoo"
+      ]
+    },
+    {
+      "icao": "YSHL",
+      "name": "Shellharbour",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 7 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-yshl-shellharbour"
+      ]
+    },
+    {
+      "icao": "LESU",
+      "name": "Andorra-La Seu d'Urgell",
+      "country": "Spain",
+      "worldUpdates": [
+        "World Update 8 – Spain and Portugal"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lesu-la-seu-d-urgell"
+      ]
+    },
+    {
+      "icao": "LECO",
+      "name": "A Coruña",
+      "country": "Spain",
+      "worldUpdates": [
+        "World Update 8 – Spain and Portugal"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-leco-a-coruna"
+      ]
+    },
+    {
+      "icao": "LPPI",
+      "name": "Pico",
+      "country": "Portugal",
+      "worldUpdates": [
+        "World Update 8 – Spain and Portugal"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lppi-pico"
+      ]
+    },
+    {
+      "icao": "LPFR",
+      "name": "Faro",
+      "country": "Portugal",
+      "worldUpdates": [
+        "World Update 8 – Spain and Portugal"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lpfr-faro"
+      ]
+    },
+    {
+      "icao": "LICJ",
+      "name": "Palermo",
+      "country": "Italy",
+      "worldUpdates": [
+        "World Update 9 – Italy and Malta"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-licj-palermo-punta-raisi"
+      ]
+    },
+    {
+      "icao": "LILO",
+      "name": "Sondrio",
+      "country": "Italy",
+      "worldUpdates": [
+        "World Update 9 – Italy and Malta"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lilo-sondrio-caiolo"
+      ]
+    },
+    {
+      "icao": "LIRJ",
+      "name": "Marina di Campo",
+      "country": "Italy",
+      "worldUpdates": [
+        "World Update 9 – Italy and Malta"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lirj-marina-di-campo"
+      ]
+    },
+    {
+      "icao": "LIPB",
+      "name": "Bolzano",
+      "country": "Italy",
+      "worldUpdates": [
+        "World Update 9 – Italy and Malta"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lipb-bolzano"
+      ]
+    },
+    {
+      "icao": "KAVX",
+      "name": "Catalina",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 10 – United States and Territories"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-kavx-catalina"
+      ]
+    },
+    {
+      "icao": "KTVL",
+      "name": "Lake Tahoe",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 10 – United States and Territories"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ktvl-lake-tahoe"
+      ]
+    },
+    {
+      "icao": "KBID",
+      "name": "Block Island",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 10 – United States and Territories"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-kbid-block-island"
+      ]
+    },
+    {
+      "icao": "PAVD",
+      "name": "Valdez",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 10 – United States and Territories"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-pavd-valdez"
+      ]
+    },
+    {
+      "icao": "CYBD",
+      "name": "Bella Coola",
+      "country": "Canada",
+      "worldUpdates": [
+        "World Update 11 – Canada"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-cybd-bellacoola"
+      ]
+    },
+    {
+      "icao": "CYCG",
+      "name": "Castlegar",
+      "country": "Canada",
+      "worldUpdates": [
+        "World Update 11 – Canada"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-cycg-castlegar"
+      ]
+    },
+    {
+      "icao": "CYDA",
+      "name": "Dawson City",
+      "country": "Canada",
+      "worldUpdates": [
+        "World Update 11 – Canada"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-cyda-dawson-city"
+      ]
+    },
+    {
+      "icao": "CYDF",
+      "name": "Deer Lake",
+      "country": "Canada",
+      "worldUpdates": [
+        "World Update 11 – Canada"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-cydf-deerlake"
+      ]
+    },
+    {
+      "icao": "CYFB",
+      "name": "Iqaluit International",
+      "country": "Canada",
+      "worldUpdates": [
+        "World Update 11 – Canada"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-cyfb-iqaluit"
+      ]
+    },
+    {
+      "icao": "NZGS",
+      "name": "Gisborne",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzgs-gisborne"
+      ]
+    },
+    {
+      "icao": "NZMF",
+      "name": "Milford Sound",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzmf-milfordsound"
+      ]
+    },
+    {
+      "icao": "NZMJ",
+      "name": "Martins Bay",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzmj-martinsbay"
+      ]
+    },
+    {
+      "icao": "NZQE",
+      "name": "Gorge River",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzqe-gorgeriver"
+      ],
+      "lat": -44.184574,
+      "lon": 168.192444,
+      "coordinateSource": "https://ourairports.com/airports/NZ-0018/"
+    },
+    {
+      "icao": "NZRO",
+      "name": "Rotorua",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzro-rotorua"
+      ]
+    },
+    {
+      "icao": "NZTL",
+      "name": "Lake Tekapo",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nztl-tekapo"
+      ]
+    },
+    {
+      "icao": "NZWR",
+      "name": "Whangarei",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzwr-whangarei"
+      ]
+    },
+    {
+      "icao": "NZWS",
+      "name": "Westport",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nzws-westport"
+      ]
+    },
+    {
+      "icao": "T004",
+      "name": "Quintin Lodge",
+      "country": "New Zealand",
+      "worldUpdates": [
+        "World Update 12 – New Zealand"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-t004-quintinlodge"
+      ],
+      "lat": -44.7915056,
+      "lon": 167.750684,
+      "coordinateSource": "https://fsimnet.com/vam/index.php?airport=T004&page=airport_info"
+    },
+    {
+      "icao": "SCIP",
+      "name": "Mataveri International",
+      "country": "Easter Island",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-scip-mataveria"
+      ]
+    },
+    {
+      "icao": "PHKO",
+      "name": "Kona International",
+      "country": "Hawaii",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-phko-kona"
+      ]
+    },
+    {
+      "icao": "AGGN",
+      "name": "Nusatupe",
+      "country": "Solomon Islands",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-aggn-nusatupe"
+      ]
+    },
+    {
+      "icao": "NTTB",
+      "name": "Bora Bora",
+      "country": "French Polynesia",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nttb-borabora"
+      ]
+    },
+    {
+      "icao": "NTTM",
+      "name": "Moorea",
+      "country": "French Polynesia",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-nttm-moorea"
+      ]
+    },
+    {
+      "icao": "NCAI",
+      "name": "Aitutaki",
+      "country": "Cook Islands",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ncai-aitutaki"
+      ]
+    },
+    {
+      "icao": "PTPN",
+      "name": "Pohnpei International",
+      "country": "Micronesia",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ptpn-pohnpei"
+      ]
+    },
+    {
+      "icao": "WAHQ",
+      "name": "Adisumarmo International",
+      "country": "Indonesia",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-wahq-adisumarmo"
+      ]
+    },
+    {
+      "icao": "MUCL",
+      "name": "Cayo Largo del Sur",
+      "country": "Cuba",
+      "worldUpdates": [
+        "World Update 13 – Oceania, Hawaii and Antarctica",
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-mucl-vilo-acuna"
+      ]
+    },
+    {
+      "icao": "LKKV",
+      "name": "Karlovy Vary",
+      "country": "Czechia",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lkkv-karlovy-vary"
+      ]
+    },
+    {
+      "icao": "LZTT",
+      "name": "Poprad-Tatry",
+      "country": "Slovakia",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lztt-popradtatry"
+      ]
+    },
+    {
+      "icao": "LHPP",
+      "name": "Pécs-Pogány",
+      "country": "Hungary",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lhpp-pecs-pogani"
+      ]
+    },
+    {
+      "icao": "LJZA",
+      "name": "Zagorje ob Savi",
+      "country": "Slovenia",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ljza-zletiscezagorjeobsavi"
+      ],
+      "lat": 46.1425,
+      "lon": 14.998611,
+      "coordinateSource": "https://aim.sloveniacontrol.si/aim/AIP/LJ_ENR_5_5_en.pdf"
+    },
+    {
+      "icao": "LDRI",
+      "name": "Rijeka International",
+      "country": "Croatia",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ldri-rijeka"
+      ]
+    },
+    {
+      "icao": "LQPD",
+      "name": "Prijedor Urije",
+      "country": "Bosnia and Herzegovina",
+      "worldUpdates": [
+        "World Update 14 – Central and Eastern Europe"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lqpd-prijedor-urije"
+      ]
+    },
+    {
+      "icao": "BIAR",
+      "name": "Akureyri",
+      "country": "Iceland",
+      "worldUpdates": [
+        "World Update 15 – Nordics and Greenland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-biar-akureyri"
+      ]
+    },
+    {
+      "icao": "ENRA",
+      "name": "Mo i Rana",
+      "country": "Norway",
+      "worldUpdates": [
+        "World Update 15 – Nordics and Greenland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-enra-moirana"
+      ]
+    },
+    {
+      "icao": "ENLK",
+      "name": "Leknes",
+      "country": "Norway",
+      "worldUpdates": [
+        "World Update 15 – Nordics and Greenland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-enlk-leknes"
+      ]
+    },
+    {
+      "icao": "ESNQ",
+      "name": "Kiruna",
+      "country": "Sweden",
+      "worldUpdates": [
+        "World Update 15 – Nordics and Greenland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-esnq-kiruna"
+      ]
+    },
+    {
+      "icao": "EFIV",
+      "name": "Ivalo",
+      "country": "Finland",
+      "worldUpdates": [
+        "World Update 15 – Nordics and Greenland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-efiv-ivalo"
+      ]
+    },
+    {
+      "icao": "MDPP",
+      "name": "Puerto Plata International",
+      "country": "Dominican Republic",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-mdpp-puerto-plata"
+      ]
+    },
+    {
+      "icao": "MTCA",
+      "name": "Antoine-Simon",
+      "country": "Haiti",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-mtca-les-cayes"
+      ]
+    },
+    {
+      "icao": "MKJS",
+      "name": "Sangster International",
+      "country": "Jamaica",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-mkjs-sangster"
+      ]
+    },
+    {
+      "icao": "TTCP",
+      "name": "A.N.R. Robinson International",
+      "country": "Trinidad and Tobago",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ttcp-crown-point"
+      ]
+    },
+    {
+      "icao": "MYEH",
+      "name": "North Eleuthera",
+      "country": "Bahamas",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-myeh-north-eleuthera"
+      ]
+    },
+    {
+      "icao": "TFFS",
+      "name": "Les Saintes",
+      "country": "Guadeloupe",
+      "worldUpdates": [
+        "World Update 16 – Caribbean"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-tffs-les-saintes"
+      ]
+    },
+    {
+      "icao": "EGLF",
+      "name": "Farnborough",
+      "country": "England",
+      "worldUpdates": [
+        "World Update 17 – United Kingdom and Ireland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eglf-farnborough"
+      ]
+    },
+    {
+      "icao": "EGSS",
+      "name": "London Stansted",
+      "country": "England",
+      "worldUpdates": [
+        "World Update 17 – United Kingdom and Ireland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-egss-stansted"
+      ]
+    },
+    {
+      "icao": "EICK",
+      "name": "Cork",
+      "country": "Ireland",
+      "worldUpdates": [
+        "World Update 17 – United Kingdom and Ireland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eick-cork"
+      ]
+    },
+    {
+      "icao": "EGPB",
+      "name": "Sumburgh",
+      "country": "Scotland",
+      "worldUpdates": [
+        "World Update 17 – United Kingdom and Ireland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-egpb-sumburgh"
+      ]
+    },
+    {
+      "icao": "EGFF",
+      "name": "Cardiff",
+      "country": "Wales",
+      "worldUpdates": [
+        "World Update 17 – United Kingdom and Ireland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-egff-cardiff"
+      ]
+    },
+    {
+      "icao": "LOWS",
+      "name": "Salzburg",
+      "country": "Austria",
+      "worldUpdates": [
+        "World Update 18 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lows-salzburg"
+      ]
+    },
+    {
+      "icao": "EDDM",
+      "name": "Munich",
+      "country": "Germany",
+      "worldUpdates": [
+        "World Update 18 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eddm-munich"
+      ]
+    },
+    {
+      "icao": "LSZB",
+      "name": "Bern",
+      "country": "Switzerland",
+      "worldUpdates": [
+        "World Update 18 – Germany, Austria and Switzerland"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-lszb-bern"
+      ]
+    },
+    {
+      "icao": "SBFI",
+      "name": "Foz do Iguaçu International",
+      "country": "Brazil",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-sbfi-cataratas"
+      ]
+    },
+    {
+      "icao": "SBFN",
+      "name": "Fernando de Noronha",
+      "country": "Brazil",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-sbfn-fernandodenoronha"
+      ]
+    },
+    {
+      "icao": "SBRJ",
+      "name": "Santos Dumont",
+      "country": "Brazil",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-sbrj-santos-dumont"
+      ]
+    },
+    {
+      "icao": "SBSN",
+      "name": "Santarém International",
+      "country": "Brazil",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-sbsn-santarem"
+      ]
+    },
+    {
+      "icao": "SYKA",
+      "name": "Kaieteur International",
+      "country": "Guyana",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-syka-kaieteur"
+      ]
+    },
+    {
+      "icao": "SMZO",
+      "name": "Zorg en Hoop",
+      "country": "Suriname",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-smzo-zorgenhoop"
+      ]
+    },
+    {
+      "icao": "SOOM",
+      "name": "Saint-Laurent-du-Maroni",
+      "country": "French Guiana",
+      "worldUpdates": [
+        "World Update 19 – Brazil, Guyana, Suriname and French Guiana"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-soom-saint-laurent"
+      ]
+    },
+    {
+      "icao": "JP-0052",
+      "name": "Hokkaido Spaceport",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 20 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-jp0052-hokkaido"
+      ]
+    },
+    {
+      "icao": "RJFR",
+      "name": "Kitakyushu",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 20 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjfr-kitakyushu"
+      ]
+    },
+    {
+      "icao": "RJER",
+      "name": "Rishiri",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 20 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjer-rishiri"
+      ]
+    },
+    {
+      "icao": "RJSD",
+      "name": "Sado",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 20 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjsd-sado"
+      ]
+    },
+    {
+      "icao": "RJX7",
+      "name": "Satsuma Iōjima",
+      "country": "Japan",
+      "worldUpdates": [
+        "World Update 20 – Japan"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-rjx7-satsumaiojima"
+      ],
+      "lat": 30.784722,
+      "lon": 130.270556,
+      "coordinateSource": "https://airportguide.com/airport/info/RJX7"
+    },
+    {
+      "icao": "YBHI",
+      "name": "Broken Hill",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ybhi-brokenhill"
+      ]
+    },
+    {
+      "icao": "YBRM",
+      "name": "Broome International",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ybrm-broome"
+      ]
+    },
+    {
+      "icao": "YCBP",
+      "name": "Coober Pedy",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ycbp-cooberpedy"
+      ]
+    },
+    {
+      "icao": "YPTN",
+      "name": "RAAF Base Tindal",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-yptn-katherine"
+      ]
+    },
+    {
+      "icao": "YBTH",
+      "name": "Bathurst",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ybth-bathurst"
+      ]
+    },
+    {
+      "icao": "YLHI",
+      "name": "Lord Howe Island",
+      "country": "Australia",
+      "worldUpdates": [
+        "World Update 21 – Australia"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-ylhi-lordhowe"
+      ]
+    },
+    {
+      "icao": "KJAC",
+      "name": "Jackson Hole",
+      "country": "USA",
+      "worldUpdates": [
+        "World Update 22 – United States National Parks"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-kjac-jackson-hole"
+      ]
+    },
+    {
+      "icao": "EEKA",
+      "name": "Kärdla",
+      "country": "Estonia",
+      "worldUpdates": [
+        "World Update 23 – Poland and the Baltics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eeka-kardla"
+      ]
+    },
+    {
+      "icao": "EVJA",
+      "name": "Jūrmala",
+      "country": "Latvia",
+      "worldUpdates": [
+        "World Update 23 – Poland and the Baltics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-evja-jurmala"
+      ]
+    },
+    {
+      "icao": "EYPA",
+      "name": "Palanga International",
+      "country": "Lithuania",
+      "worldUpdates": [
+        "World Update 23 – Poland and the Baltics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-eypa-palanga"
+      ]
+    },
+    {
+      "icao": "EPBC",
+      "name": "Warsaw-Babice",
+      "country": "Poland",
+      "worldUpdates": [
+        "World Update 23 – Poland and the Baltics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-epbc-warsaw"
+      ]
+    },
+    {
+      "icao": "EPKN",
+      "name": "Opole-Kamień Śląski",
+      "country": "Poland",
+      "worldUpdates": [
+        "World Update 23 – Poland and the Baltics"
+      ],
+      "packageIds": [
+        "fs24-microsoft-airport-epkn-kamienslaski"
+      ]
+    },
+    {
+      "icao": "KGCN",
+      "name": "Grand Canyon National Park",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-kgcn-grandcanyon"
+      ]
+    },
+    {
+      "icao": "LEBB",
+      "name": "Bilbao",
+      "country": "Spain",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lebb-bilbao"
+      ]
+    },
+    {
+      "icao": "EDDK",
+      "name": "Cologne Bonn",
+      "country": "Germany",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-eddk-cologne-bonn"
+      ]
+    },
+    {
+      "icao": "EDNY",
+      "name": "Friedrichshafen",
+      "country": "Germany",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-edny-friedrichshafen"
+      ]
+    },
+    {
+      "icao": "KCGX",
+      "name": "Meigs Field",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-kcgx-meigs-field"
+      ],
+      "lat": 41.858767,
+      "lon": -87.6079,
+      "coordinateSource": "https://static.garmin.com/pumac/GPSMAP295_PilotsGuide.pdf"
+    },
+    {
+      "icao": "KFFA",
+      "name": "First Flight Airport",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-kffa-firstflight"
+      ]
+    },
+    {
+      "icao": "TNCM",
+      "name": "Princess Juliana",
+      "country": "Sint Maarten",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-tncm-princess-juliana"
+      ]
+    },
+    {
+      "icao": "VHHX",
+      "name": "Hong Kong Kai Tak",
+      "country": "Hong Kong",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-microsoft-airport-vhhx-kaitak"
+      ],
+      "lat": 22.317222,
+      "lon": 114.2025,
+      "coordinateSource": "https://xe.ivao.aero/media/01KYP99T23ANJD9M3X0R5TEWC2.pdf"
+    }
+  ],
+  "standardAirports": [
+    {
+      "icao": "KASE",
+      "name": "Aspen-Pitkin County",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-kase-aspen"
+      ]
+    },
+    {
+      "icao": "WX53",
+      "name": "Bugalaga Airstrip",
+      "country": "Indonesia",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-wx53-bugalaga"
+      ],
+      "lat": -3.6235,
+      "lon": 136.5963,
+      "coordinateSource": "https://ourairports.com/airports/ID-0038/"
+    },
+    {
+      "icao": "SPGL",
+      "name": "Chagual",
+      "country": "Peru",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-spgl-chagual"
+      ]
+    },
+    {
+      "icao": "LFLJ",
+      "name": "Courchevel Altiport",
+      "country": "France",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lflj-courchevel"
+      ]
+    },
+    {
+      "icao": "EIDL",
+      "name": "Donegal",
+      "country": "Ireland",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-eidl-donegal"
+      ]
+    },
+    {
+      "icao": "HUEN",
+      "name": "Entebbe International",
+      "country": "Uganda",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-huen-entebbe"
+      ]
+    },
+    {
+      "icao": "LPMA",
+      "name": "Madeira International",
+      "country": "Portugal",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lpma-madeira"
+      ]
+    },
+    {
+      "icao": "LXGB",
+      "name": "Gibraltar International",
+      "country": "Gibraltar",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lxgb-gibraltar"
+      ]
+    },
+    {
+      "icao": "LOWI",
+      "name": "Innsbruck",
+      "country": "Austria",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lowi-innsbruck"
+      ]
+    },
+    {
+      "icao": "KLAX",
+      "name": "Los Angeles International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-klax-losangeles"
+      ]
+    },
+    {
+      "icao": "VNLK",
+      "name": "Tenzing-Hillary",
+      "country": "Nepal",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-vnlk-lukla"
+      ]
+    },
+    {
+      "icao": "KEB",
+      "name": "Nanwalek",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-keb-nanwalek"
+      ]
+    },
+    {
+      "icao": "KJFK",
+      "name": "John F. Kennedy International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-kjfk-new-york-jfk"
+      ]
+    },
+    {
+      "icao": "KMCO",
+      "name": "Orlando International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-kmco-orlando"
+      ]
+    },
+    {
+      "icao": "LFPG",
+      "name": "Paris Charles de Gaulle",
+      "country": "France",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-lfpg-paris-charles-de-gaulle"
+      ]
+    },
+    {
+      "icao": "VQPR",
+      "name": "Paro International",
+      "country": "Bhutan",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-vqpr-paro"
+      ]
+    },
+    {
+      "icao": "NZQN",
+      "name": "Queenstown",
+      "country": "New Zealand",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-nzqn-queenstown"
+      ]
+    },
+    {
+      "icao": "SEQM",
+      "name": "Mariscal Sucre International",
+      "country": "Ecuador",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-seqm-mariscal-sucre-quito"
+      ]
+    },
+    {
+      "icao": "SBGL",
+      "name": "Rio de Janeiro/Galeão",
+      "country": "Brazil",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-sbgl-riodejaneiro"
+      ]
+    },
+    {
+      "icao": "TNCS",
+      "name": "Juancho E. Yrausquin",
+      "country": "Saba",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-tncs-saba"
+      ]
+    },
+    {
+      "icao": "TFFJ",
+      "name": "Gustaf III",
+      "country": "Saint Barthélemy",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-tffj-gustaf"
+      ]
+    },
+    {
+      "icao": "KSEA",
+      "name": "Seattle-Tacoma International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-ksea-seattle-tacoma"
+      ]
+    },
+    {
+      "icao": "KSEZ",
+      "name": "Sedona",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-ksez-sedona"
+      ]
+    },
+    {
+      "icao": "MRSN",
+      "name": "Sirena Aerodrome",
+      "country": "Costa Rica",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-mrsn-sirena-station"
+      ]
+    },
+    {
+      "icao": "CZST",
+      "name": "Stewart",
+      "country": "Canada",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-czst-stewart-aerodrome"
+      ]
+    },
+    {
+      "icao": "YSSY",
+      "name": "Sydney Kingsford Smith",
+      "country": "Australia",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-yssy-sydney"
+      ]
+    },
+    {
+      "icao": "KTEX",
+      "name": "Telluride Regional",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-ktex-telluride"
+      ]
+    },
+    {
+      "icao": "RJTT",
+      "name": "Tokyo Haneda",
+      "country": "Japan",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-rjtt-tokyo-haneda"
+      ]
+    },
+    {
+      "icao": "MHTG",
+      "name": "Toncontín International",
+      "country": "Honduras",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-mhtg-toncontin"
+      ]
+    },
+    {
+      "icao": "CYTZ",
+      "name": "Billy Bishop Toronto City",
+      "country": "Canada",
+      "worldUpdates": [],
+      "packageIds": [
+        "fs24-asobo-airport-cytz-billy-bishop"
+      ]
+    }
+  ],
+  "publishedAirportTotals": {
+    "Standard": 150,
+    "Deluxe": 155,
+    "Premium Deluxe": 160,
+    "Aviator": 160
+  },
+  "deluxeIndicators": [
+    "EHAM",
+    "HECA",
+    "FACT",
+    "KORD",
+    "LEMD"
+  ],
+  "premiumDeluxeIndicators": [
+    "KDEN",
+    "KSFO",
+    "OMDB",
+    "EDDF",
+    "EGLL"
+  ],
+  "deluxeAirports": [
+    {
+      "icao": "EHAM",
+      "name": "Amsterdam Schiphol",
+      "country": "Netherlands",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "HECA",
+      "name": "Cairo International",
+      "country": "Egypt",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "FACT",
+      "name": "Cape Town International",
+      "country": "South Africa",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "KORD",
+      "name": "Chicago O'Hare",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "LEMD",
+      "name": "Madrid-Barajas",
+      "country": "Spain",
+      "worldUpdates": [],
+      "packageIds": []
+    }
+  ],
+  "premiumDeluxeAirports": [
+    {
+      "icao": "KDEN",
+      "name": "Denver International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "KSFO",
+      "name": "San Francisco International",
+      "country": "USA",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "OMDB",
+      "name": "Dubai International",
+      "country": "UAE",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "EDDF",
+      "name": "Frankfurt Airport",
+      "country": "Germany",
+      "worldUpdates": [],
+      "packageIds": []
+    },
+    {
+      "icao": "EGLL",
+      "name": "London Heathrow",
+      "country": "UK",
+      "worldUpdates": [],
+      "packageIds": []
+    }
+  ]
+}

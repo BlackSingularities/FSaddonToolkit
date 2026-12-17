@@ -2,6 +2,7 @@
 import { icon } from './icons.js';
 import { t, setLang, lang, historyLabel } from './i18n.js';
 import { initFeedback, openFeedback } from './feedback.js';
+import { communityPointsWithoutOfficialDuplicates, markerFillColor } from './map-airports.mjs';
 
 const T = window.__TAURI__;
 const invoke = (cmd, args) => T.core.invoke(cmd, args);
@@ -41,7 +42,7 @@ const PROFILE_COLORS = ['#5cc4ff', '#4fd18b', '#ffc35a', '#ff95b5', '#b7a2ff', '
 
 // ───────────── Stan ─────────────
 const S = {
-  info: {}, settings: {}, installs: [], scan: null, profiles: [], issues: null, official: null, history: null,
+  info: {}, settings: {}, installs: [], scan: null, profiles: [], issues: null, ignoredIssues: [], official: null, officialMap: null, history: null,
   status: { running: false, disks: [] },
   view: 'dashboard',
   collapsed: new Set(),
@@ -52,6 +53,7 @@ const S = {
   officialF: { cat: 'all', q: '', state: 'all' },
 };
 const pkgById = (id) => S.scan?.packages.find((p) => p.id === id);
+const packageTitle = (p) => p?.displayTitle || p?.title || p?.folder || '';
 
 // ───────────── Powiadomienia i okna ─────────────
 function toast(msg, kind = 'ok', action) {
@@ -144,7 +146,7 @@ async function refresh(force = false) {
 }
 async function loadIssues() {
   try {
-    S.issues = await invoke('health');
+    [S.issues, S.ignoredIssues] = await Promise.all([invoke('health'), invoke('ignored_findings')]);
     renderRail();
     if (S.view === 'health' || S.view === 'dashboard') renderView();
   } catch { /* skan już pokazał błąd */ }
@@ -178,7 +180,7 @@ async function withLiveries(ids, on) {
   }
   if (!extra.length || mode === 'none') return ids;
   if (mode === 'all') return [...ids, ...extra.map((l) => l.id)];
-  const planes = ids.map(pkgById).filter((p) => p && catOf(p) === 'aircraft').map((p) => p.title).join(', ');
+  const planes = ids.map(pkgById).filter((p) => p && catOf(p) === 'aircraft').map(packageTitle).join(', ');
   const r = await dialog({
     title: on ? t('liveryQOn', planes) : t('liveryQOff', planes),
     body: `<div>${esc(on ? t('liveryQOnD', `${extra.length} ${plural(extra.length, t('liv1'), t('liv2'), t('liv5'))}`) : t('liveryQOffD', extra.length))}</div>
@@ -239,10 +241,10 @@ async function withDependencies(ids, on) {
     if (!extra.length) return ids;
     if (mode === 'all') return [...ids, ...extra.map((x) => x.dep.id)];
     const r = await dialog({
-      title: t('depQOn', pk.map((p) => p.title).join(', ')),
+      title: t('depQOn', pk.map(packageTitle).join(', ')),
       body: `<div>${esc(t('depQOnD', extra.length))}</div>
         <div class="scroll-360 card list">${extra.map(({ dep, by }) => `<label class="clickable rel"><input type="checkbox" value="${dep.id}" checked class="check-box">
-          <div class="th">${dep.thumbs[0] ? `<img data-src="${esc(dep.thumbs[0])}" alt="">` : ''}</div><div class="grow"><b>${esc(dep.title)}</b><small>${esc(t('neededBy', by.title))} · ${fmtSize(dep.size)}</small></div></label>`).join('')}</div>
+          <div class="th">${dep.thumbs[0] ? `<img data-src="${esc(dep.thumbs[0])}" alt="">` : ''}</div><div class="grow"><b>${esc(packageTitle(dep))}</b><small>${esc(t('neededBy', packageTitle(by)))} · ${fmtSize(dep.size)}</small></div></label>`).join('')}</div>
         <div class="t-sm faint">${esc(t('depPromptHint'))}</div>`,
       wide: true,
       actions: [{ label: t('cancel'), value: null }, { label: t('withoutDeps'), value: [] }, { label: t('enableSelected'), kind: 'primary', value: (w) => $$('input:checked', w).map((i) => i.value) }],
@@ -258,7 +260,7 @@ async function withDependencies(ids, on) {
   if (!needers.length) return ids;
   const r = await dialog({
     title: t('depQOff'),
-    body: `<div>${esc(t('depQOffD', pk.map((p) => p.title).join(', ')))}</div>
+    body: `<div>${esc(t('depQOffD', pk.map(packageTitle).join(', ')))}</div>
       <div class="scroll-360 card list">${needers.map((x) => `<div class="rel"><div class="th">${x.thumbs[0] ? `<img data-src="${esc(x.thumbs[0])}" alt="">` : ''}</div><div class="grow"><b>${esc(x.title)}</b><small>${esc(x.creator || x.folder)}</small></div></div>`).join('')}</div>`,
     wide: true,
     actions: [{ label: t('cancel'), value: null }, { label: t('disableThemToo'), value: 'all' }, { label: t('disableAnyway'), kind: 'primary', value: 'only' }],
@@ -273,7 +275,7 @@ async function addDependencyDialog(p) {
   const rows = (q) => pool.filter((x) => !q || lc(`${x.title} ${x.folder} ${x.creator}`).includes(q)).slice(0, 80)
     .map((x) => `<div class="rel clickable" data-pick="${esc(x.key)}"><div class="th">${x.thumbs[0] ? `<img data-src="${esc(x.thumbs[0])}" alt="">` : ''}</div><div class="grow"><b>${esc(x.title)}</b><small>${esc(t('cat_' + catOf(x)))} · ${esc(x.folder)}</small></div></div>`).join('') || `<div class="row"><div class="grow muted">${esc(t('depNothing'))}</div></div>`;
   const key = await dialog({
-    title: t('addDepTitle', p.title),
+    title: t('addDepTitle', packageTitle(p)),
     body: `<input class="inp" id="dp-q" placeholder="${esc(t('addDepPh'))}"><div class="scroll-360 card list" id="dp-list">${rows('')}</div><div class="t-sm faint">${esc(t('addDepHint'))}</div>`,
     wide: true,
     actions: [{ label: t('cancel'), value: null }],
@@ -295,7 +297,7 @@ function depsPanel(p) {
   const rows = deps.map(({ key, manual }) => {
     const dep = pkgByKey(key);
     const state = dep ? `<span class="tag ${dep.enabled ? 'ok' : 'warn'}">${esc(dep.enabled ? t('enabled') : t('disabled'))}</span>` : `<span class="tag">${esc(t('notInstalled'))}</span>`;
-    return `<div class="apt" ${dep ? `data-open="${dep.id}"` : ''}><span class="grow">${dep ? `${esc(dep.title)} <span class="faint mono">· ${esc(key)}</span>` : `<span class="mono">${esc(key)}</span>`}</span>
+    return `<div class="apt" ${dep ? `data-open="${dep.id}"` : ''}><span class="grow">${dep ? `${esc(packageTitle(dep))} <span class="faint mono">· ${esc(key)}</span>` : `<span class="mono">${esc(key)}</span>`}</span>
       <span class="tag" title="${esc(manual ? t('depManualHint') : t('depManifestHint'))}">${esc(manual ? t('depManual') : 'manifest')}</span>${state}
       ${manual ? `<button class="btn sm icon ghost" data-rmdep="${esc(key)}" title="${esc(t('remove'))}">${icon('close')}</button>` : ''}</div>`;
   }).join('');
@@ -467,7 +469,7 @@ function viewDashboard(v) {
 
   // Lotniska: każdy kod ICAO osobno, kraje wg pakietów.
   const apts = pk.filter((p) => catOf(p) === 'airport');
-  const icaos = new Set(apts.flatMap((p) => p.airports.map((a) => a.icao)));
+  const icaos = new Set(apts.flatMap((p) => p.airports.map((a) => a.id || a.icao).filter(Boolean)));
   const countries = byCountry(apts).filter((g) => g.cc);
   const planes = pk.filter((p) => catOf(p) === 'aircraft');
   const liveries = pk.filter((p) => catOf(p) === 'livery');
@@ -521,7 +523,7 @@ function viewDashboard(v) {
       ${panel('tag', t('dCreators'), `<div class="ctable">${creators.slice(0, 9).map((c) => `<div class="crow click" data-gocreator="${esc(c.name)}">
           <span class="cname">${esc(c.name)}</span><span class="mono cnum">${c.on}/${c.n}</span>${bar(c.on, c.n)}<span class="mono faint csize">${fmtSize(c.size)}</span></div>`).join('') || `<div class="d faint">—</div>`}</div>`, `<span class="faint mono">${creators.length}</span>`)}
       ${panel('zip', t('dBiggest'), `<div class="ctable">${biggest.map((p) => `<div class="crow click" data-id="${p.id}">
-          <span class="cdot" style="background:${p.enabled ? catColor(catOf(p)) : 'var(--s4)'}"></span><span class="cname">${esc(p.title)}</span>${bar(p.size, maxBig, p.enabled ? catColor(catOf(p)) : 'var(--text-3)')}<span class="mono faint csize">${fmtSize(p.size)}</span></div>`).join('')}</div>`)}
+          <span class="cdot" style="background:${p.enabled ? catColor(catOf(p)) : 'var(--s4)'}"></span><span class="cname">${esc(packageTitle(p))}</span>${bar(p.size, maxBig, p.enabled ? catColor(catOf(p)) : 'var(--text-3)')}<span class="mono faint csize">${fmtSize(p.size)}</span></div>`).join('')}</div>`)}
 
       ${panel('health', t('nav_health'), `<div class="list">${S.issues === null ? `<div class="row"><div class="grow d">${esc(t('checking'))}</div></div>` : issues.length ? issues.slice(0, 6).map((i) => `<div class="row click" data-go="health"><span class="sev ${i.severity}">${icon(i.severity === 'error' ? 'error' : i.severity === 'warn' ? 'warn' : 'info')}</span><div class="grow"><div class="t">${esc(i.title)}</div></div></div>`).join('') : `<div class="row"><span class="sev ok">${icon('ok')}</span><div class="grow t">${esc(t('allGood'))}</div></div>`}</div>
         <div class="facts"><span>${icon('star')}${favs.length} ${esc(t('favorites').toLowerCase())}</span><span>${icon('lock')}${locked} ${esc(t('dLocked'))}</span><span>${icon('file')}${noLayout} ${esc(t('dNoLayout'))}</span><span>${icon('unlink')}${sc.broken.length} ${esc(t('dBroken'))}</span><span>${icon('folder')}${sc.strays.length} ${esc(t('dStrays'))}</span></div>`, more('d-health'))}
@@ -612,7 +614,7 @@ function filtered() {
       if (f.source.startsWith('lib:')) { if (p.libraryId !== f.source.slice(4)) return false; } else if (p.source !== f.source) return false;
     }
     if (q) {
-      const hay = `${p.title} ${p.folder} ${p.creator} ${p.manufacturer} ${p.group} ${p.meta.tags.join(' ')} ${p.meta.note} ${p.airports.map((a) => `${a.icao} ${a.name} ${a.city} ${a.country} ${countryName(a.country)}`).join(' ')} ${p.aircraft.join(' ')}`.toLowerCase();
+      const hay = `${packageTitle(p)} ${p.title} ${p.folder} ${p.creator} ${p.manufacturer} ${p.group} ${p.meta.tags.join(' ')} ${p.meta.note} ${p.airports.map((a) => `${a.icao} ${a.name} ${a.city} ${a.country} ${countryName(a.country)}`).join(' ')} ${p.aircraft.join(' ')}`.toLowerCase();
       if (!q.split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     return true;
@@ -632,7 +634,8 @@ function filtered() {
 
 // Flaga jako tło spanu – reguły dla <img> miniatur (pozycjonowanie, leniwe ładowanie) jej nie dotyczą.
 const flag = (cc) => /^[a-z]{2}$/i.test(cc || '') ? `<span class="flag" style="background-image:url(vendor/flags/${cc.toLowerCase()}.svg)"></span>` : '';
-const icaoTag = (a) => `<span class="tag icao ${a.source === 'bgl' ? 'acc' : ''}" title="${esc(countryName(a.country))}">${flag(a.country)}${esc(a.icao)}</span>`;
+const airportDisplayName = (a) => a.icao || a.name || 'Custom airport';
+const icaoTag = (a) => `<span class="tag icao ${a.source === 'bgl' ? 'acc' : ''}" title="${esc(a.identifierConflict ? `Identifier conflict: ${a.identifierConflict}` : (a.country ? countryName(a.country) : (a.name || 'Custom airport')))}">${flag(a.country)}${esc(a.icao || a.name || 'Custom')}${a.identifierConflict ? ' ⚠' : ''}</span>`;
 let regionNames = null;
 function countryName(cc) {
   if (!cc) return t('countryUnknown');
@@ -674,7 +677,7 @@ function cardHtml(p) {
       <div class="tl">${badgeIcao(p)}${lv ? `<span class="tag" title="${esc(t('liveriesFor'))}">${icon('livery')}${lv}</span>` : ''}${p.meta.locked ? `<span class="tag" title="${esc(t('locked'))}">${icon('lock')}</span>` : ''}</div>
       <div class="tr"><button class="switch ${p.enabled ? 'on' : ''} ${S.busy.has(p.id) ? 'busy' : ''}" data-sw="${p.id}" title="${esc(p.enabled ? t('disable') : t('enable'))}"></button></div>
       <div class="cap">
-        <div class="t" title="${esc(p.title)}">${p.meta.favorite ? `<span class="star">★</span>` : ''}${esc(p.title)}</div>
+        <div class="t" title="${esc(packageTitle(p))}">${p.meta.favorite ? `<span class="star">★</span>` : ''}${esc(packageTitle(p))}</div>
         <div class="d">${sub}</div>
       </div>
     </div>
@@ -689,7 +692,7 @@ function rowHtml(p) {
   return `<tr class="${p.enabled ? '' : 'off'} ${S.sel.has(p.id) ? 'sel' : ''}" data-id="${p.id}">
     <td class="w-52"><button class="switch ${p.enabled ? 'on' : ''}" data-sw="${p.id}"></button></td>
     <td class="w-76"><div class="mini">${p.thumbs[0] ? `<img data-src="${esc(p.thumbs[0])}" alt="">` : ''}</div></td>
-    <td><div class="lt">${p.meta.favorite ? '★ ' : ''}${esc(p.title)}</div><div class="ld mono">${esc(p.folder)}</div></td>
+    <td><div class="lt">${p.meta.favorite ? '★ ' : ''}${esc(packageTitle(p))}</div><div class="ld mono">${esc(p.folder)}</div></td>
     <td><span class="tag" style="color:${catColor(cat)}">${icon(cat)}${esc(t('cat_' + cat))}</span></td>
     <td><div class="muted ld">${esc(p.creator)}</div></td>
     <td>${badgeIcao(p)}</td>
@@ -907,7 +910,7 @@ async function openSheet(id, keep = false) {
       ${thumbs.length > 1 ? `<button class="nav prev" id="g-prev">${icon('chevron')}</button><button class="nav next" id="g-next">${icon('chevron')}</button>` : ''}
       <div class="title">
         <div class="eyebrow"><i style="background:${catColor(cat)}"></i>${esc(t('cat_' + cat))}${p.version ? ` · v${esc(p.version)}` : ''}</div>
-        <h2>${esc(p.title)}</h2>
+        <h2>${esc(packageTitle(p))}</h2>
         <div class="by">${esc([p.creator, p.manufacturer && p.manufacturer !== p.creator ? p.manufacturer : ''].filter(Boolean).join(' · ') || p.folder)}</div>
       </div>
     </div>
@@ -1010,7 +1013,7 @@ async function openSheet(id, keep = false) {
       const map = L.map(mm, { zoomControl: false, attributionControl: false });
       tileLayer(S.settings.mapStyle).addTo(map);
       const pts = p.airports.map((a) => [a.lat, a.lon]);
-      p.airports.slice(0, 300).forEach((a) => L.circleMarker([a.lat, a.lon], markerStyle(p.enabled, false)).addTo(map).bindTooltip(a.icao));
+      p.airports.slice(0, 300).forEach((a) => L.circleMarker([a.lat, a.lon], markerStyle(p.enabled, false)).addTo(map).bindTooltip(airportDisplayName(a)));
       if (pts.length === 1) map.setView(pts[0], 12); else map.fitBounds(pts, { padding: [20, 20], maxZoom: 11 });
       $$('[data-apt]', sh).forEach((el) => (el.onclick = () => { const a = p.airports[+el.dataset.apt]; map.setView([a.lat, a.lon], 13); }));
     }, 60);
@@ -1054,7 +1057,7 @@ async function relocateDialog(ids) {
 }
 async function trashDialog(ids) {
   const pk = ids.map(pkgById).filter(Boolean);
-  const ok = await confirmBox(t('toTrash'), `<div>${esc(t('trashQ', pk.length, fmtSize(pk.reduce((a, p) => a + p.size, 0))))}</div><div class="card list">${pk.slice(0, 6).map((p) => `<div class="row"><div class="grow"><div class="t">${esc(p.title)}</div><div class="d mono">${esc(p.path)}</div></div></div>`).join('')}</div>`, t('toTrash'), 'primary');
+  const ok = await confirmBox(t('toTrash'), `<div>${esc(t('trashQ', pk.length, fmtSize(pk.reduce((a, p) => a + p.size, 0))))}</div><div class="card list">${pk.slice(0, 6).map((p) => `<div class="row"><div class="grow"><div class="t">${esc(packageTitle(p))}</div><div class="d mono">${esc(p.path)}</div></div></div>`).join('')}</div>`, t('toTrash'), 'primary');
   if (!ok) return;
   try {
     const res = await invoke('trash_packages', { ids: pk.map((p) => p.id) });
@@ -1097,12 +1100,12 @@ function tileLayer(style) {
   return L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base'}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: 'Esri, HERE, Garmin, &copy; OpenStreetMap' });
 }
 const cssVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-function markerStyle(on, selected) {
+function markerStyle(on, selected, official = false) {
   return {
     radius: selected ? 8 : 6,
     color: selected ? cssVar('--acc', '#5cc4ff') : '#ffffff',
     weight: selected ? 3 : 1.5,
-    fillColor: on ? cssVar('--ok', '#4fd18b') : '#7a8799',
+    fillColor: markerFillColor(on, official, cssVar('--ok', '#4fd18b'), '#7a8799'),
     fillOpacity: on ? 0.95 : 0.8,
   };
 }
@@ -1121,16 +1124,40 @@ function airportPoints() {
   }
   return pts;
 }
+function mapAirportPoints() {
+  return communityPointsWithoutOfficialDuplicates(airportPoints(), S.officialMap?.airports || []);
+}
+function allMapPoints() {
+  return [...mapAirportPoints(), ...(S.officialMap?.airports || []).map((a) => ({ ...a, official: true }))];
+}
 function mapTopbar() {
-  const pts = airportPoints();
-  const pkgs = new Set(pts.map((x) => x.pkg.id));
+  const pts = allMapPoints();
+  const pkgs = new Set(pts.filter((x) => !x.official).map((x) => x.pkg.id));
   topbar(t('nav_map'), esc(t('mapSub', pts.length, pkgs.size)));
+}
+async function loadOfficialMap(map) {
+  try {
+    const official = await invoke('official_airport_markers');
+    if (S.map !== map) return;
+    S.officialMap = official;
+    mapTopbar();
+    buildMapMarkers(map);
+    if (S.mapAutoFit && !S.mapUserMoved) {
+      const pts = S.mapMarkers.map(({ a }) => [a.lat, a.lon]);
+      if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 8 });
+      S.mapAutoFit = false;
+    }
+    renderMapSide();
+  } catch {
+    S.officialMap = { edition: 'Standard', airports: [] };
+    if (S.map === map) { mapTopbar(); buildMapMarkers(map); }
+  }
 }
 function viewMap(v) {
   // Mapa już stoi – po przełączeniu dodatku odświeżamy tylko znaczniki i panel.
   if (S.map && $('#map') && document.body.contains(S.map.getContainer())) {
     mapTopbar();
-    refreshMarkers();
+    loadOfficialMap(S.map);
     renderMapSide();
     return;
   }
@@ -1138,32 +1165,17 @@ function viewMap(v) {
   v.innerHTML = `<div class="map-wrap"><div id="map-holder"><div id="map"></div>
       <div class="map-tools"><button class="btn sm ${S.settings.mapRadar ? 'primary' : ''}" id="m-radar" title="${esc(t('radarHint'))}">${icon('radar')}${esc(t('radar'))}<span class="radar-time" id="m-radar-time"></span></button><button class="btn sm ${S.mapSelectMode ? 'primary' : ''}" id="m-select" title="${esc(t('boxSelectHint'))}">${icon('select')}${esc(t('boxSelect'))}</button></div>
       <div class="map-hint ${S.mapSelectMode ? '' : 'hidden'}" id="m-hint">${esc(t('boxSelectTip'))}</div>
-      <div class="map-legend"><span><i class="dot-on"></i>${esc(t('enabled'))}</span><span><i class="dot-off"></i>${esc(t('disabled'))}</span><span><i class="dot-sel"></i>${esc(t('selected'))}</span></div>
+      <div class="map-legend"><span><i class="dot-official"></i>${esc(t('officialAirports'))}</span><span><i class="dot-on"></i>${esc(t('enabled'))}</span><span><i class="dot-off"></i>${esc(t('disabled'))}</span><span><i class="dot-sel"></i>${esc(t('selected'))}</span></div>
     </div><div class="map-side" id="map-side"></div></div>`;
   if (!window.L) { $('#map').innerHTML = `<div class="empty">${icon('map')}<div>Leaflet?</div></div>`; return; }
   const map = L.map('map', { worldCopyJump: true, preferCanvas: true, zoomControl: true, minZoom: 2, boxZoom: false });
   S.map = map;
+  S.mapAutoFit = !S.mapView;
+  S.mapUserMoved = false;
   S.mapTiles = tileLayer(S.settings.mapStyle).addTo(map);
   S.mapLayers = { route: L.layerGroup().addTo(map), points: L.layerGroup().addTo(map) };
   S.mapMarkers = [];
-  for (const a of airportPoints()) {
-    const m = L.circleMarker([a.lat, a.lon], markerStyle(a.pkg.enabled, S.mapSel.has(a.pkg.id)));
-    m.bindTooltip(`<b>${esc(a.icao)}</b> · ${esc(a.pkg.title)}`, { direction: 'top', offset: [0, -6] });
-    m.on('click', (e) => {
-      if (S.mapSelectMode || e.originalEvent.ctrlKey || e.originalEvent.metaKey) {
-        L.DomEvent.stop(e);
-        if (S.mapSel.has(a.pkg.id)) S.mapSel.delete(a.pkg.id); else S.mapSel.add(a.pkg.id);
-        mapTab = 'sel';
-        refreshMarkers();
-        renderMapSide();
-        return;
-      }
-      L.popup({ maxWidth: 300 }).setLatLng([a.lat, a.lon]).setContent(popupHtml(a)).openOn(map);
-      setTimeout(() => bindPopup(map, a.pkg), 0);
-    });
-    m.addTo(S.mapLayers.points);
-    S.mapMarkers.push({ m, a });
-  }
+  buildMapMarkers(map);
   const pts = S.mapMarkers.map(({ a }) => [a.lat, a.lon]);
   if (S.mapView) map.setView(S.mapView.center, S.mapView.zoom, { animate: false });
   else if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 8 });
@@ -1172,14 +1184,47 @@ function viewMap(v) {
     S.mapView = { center: map.getCenter(), zoom: map.getZoom() };
     if (mapTab === 'list') debounceInView();
   });
+  map.on('dragstart zoomstart', () => { S.mapUserMoved = true; });
   setupBoxSelect(map);
   $('#m-select').onclick = () => setSelectMode(!S.mapSelectMode);
   $('#m-radar').onclick = () => { S.settings.mapRadar = !S.settings.mapRadar; persist(); setRadar(S.settings.mapRadar); };
   map.on('unload', () => setRadar(false, map));
+  loadOfficialMap(map);
   if (S.settings.mapRadar) setRadar(true);
   renderMapSide();
   setTimeout(() => map.invalidateSize(), 50);
   drawRoute(false);
+}
+function buildMapMarkers(map) {
+  if (!map || !S.mapLayers?.points) return;
+  S.mapLayers.points.clearLayers();
+  S.mapMarkers = [];
+  for (const a of allMapPoints()) {
+    let m;
+    if (a.official) {
+      m = L.circleMarker([a.lat, a.lon], markerStyle(true, false, true));
+      const groups = a.worldUpdates.join(', ');
+      m.bindTooltip(`<b>${esc(a.icao)} · ${esc(a.name)}</b><br>${esc(groups)}`, { direction: 'top', offset: [0, -6] });
+      m.on('click', () => L.popup({ maxWidth: 320 }).setLatLng([a.lat, a.lon]).setContent(`<div class="pop"><div class="pb"><div class="pt">${esc(a.icao)} · ${esc(a.name)}</div><div class="pd">${esc(a.country)}${groups ? ` · ${esc(groups)}` : ''}</div></div></div>`).openOn(map));
+    } else {
+      m = L.circleMarker([a.lat, a.lon], markerStyle(a.pkg.enabled, S.mapSel.has(a.pkg.id)));
+      m.bindTooltip(`<b>${esc(airportDisplayName(a))}</b> · ${esc(packageTitle(a.pkg))}`, { direction: 'top', offset: [0, -6] });
+      m.on('click', (e) => {
+        if (S.mapSelectMode || e.originalEvent.ctrlKey || e.originalEvent.metaKey) {
+          L.DomEvent.stop(e);
+          if (S.mapSel.has(a.pkg.id)) S.mapSel.delete(a.pkg.id); else S.mapSel.add(a.pkg.id);
+          mapTab = 'sel';
+          refreshMarkers();
+          renderMapSide();
+          return;
+        }
+        L.popup({ maxWidth: 300 }).setLatLng([a.lat, a.lon]).setContent(popupHtml(a)).openOn(map);
+        setTimeout(() => bindPopup(map, a.pkg), 0);
+      });
+    }
+    m.addTo(S.mapLayers.points);
+    S.mapMarkers.push({ m, a });
+  }
 }
 const debounceInView = debounce(() => { if (mapTab === 'list') renderMapSide(); }, 150);
 // Radar opadów z RainViewer (darmowe API, bez klucza): ostatnia klatka z ostatnich ~2 godzin.
@@ -1232,6 +1277,7 @@ function setSelectMode(on) {
 }
 function refreshMarkers() {
   for (const { m, a } of S.mapMarkers || []) {
+    if (a.official) continue;
     const p = pkgById(a.pkg.id) || a.pkg;
     a.pkg = p;
     m.setStyle(markerStyle(p.enabled, S.mapSel.has(p.id)));
@@ -1264,7 +1310,7 @@ function setupBoxSelect(map) {
     const sw = map.latLngToContainerPoint(bounds.getSouthWest());
     const ne = map.latLngToContainerPoint(bounds.getNorthEast());
     if (Math.abs(sw.x - ne.x) < 6 && Math.abs(sw.y - ne.y) < 6) return;
-    const hit = new Set(S.mapMarkers.filter(({ a }) => bounds.contains([a.lat, a.lon])).map(({ a }) => a.pkg.id));
+    const hit = new Set(S.mapMarkers.filter(({ a }) => !a.official && bounds.contains([a.lat, a.lon])).map(({ a }) => a.pkg.id));
     if (mode === 'replace') S.mapSel = hit;
     else if (mode === 'add') hit.forEach((id) => S.mapSel.add(id));
     else hit.forEach((id) => S.mapSel.delete(id));
@@ -1279,7 +1325,7 @@ function setupBoxSelect(map) {
 function popupHtml(a) {
   const p = a.pkg;
   return `<div class="pop">${p.thumbs[0] ? `<img src="${esc(thumbCache.get(p.thumbs[0]) || fileSrc(p.thumbs[0]))}" alt="">` : ''}
-    <div class="pb"><div class="pt">${esc(p.title)}</div><div class="pd"><span class="mono">${esc(a.icao)}</span> · ${esc(a.name || '')}${a.city ? `, ${esc(a.city)}` : ''}</div>
+    <div class="pb"><div class="pt">${esc(packageTitle(p))}</div><div class="pd">${a.icao ? `<span class="mono">${esc(a.icao)}</span> · ` : ''}${esc(a.name || 'Custom airport')}${a.city ? `, ${esc(a.city)}` : ''}</div>
     <div class="pr"><button class="btn sm" data-pop-open>${esc(t('details'))}</button><button class="btn sm ghost" data-pop-sel>${esc(S.mapSel.has(p.id) ? t('unselect') : t('selectOne'))}</button><span class="grow"></span><button class="switch ${p.enabled ? 'on' : ''}" data-pop-sw></button></div></div></div>`;
 }
 function bindPopup(map, p) {
@@ -1302,7 +1348,7 @@ function renderMapSide() {
 }
 function sideList(items, removable) {
   return items.slice(0, 400).map(({ p, icaos }) => `<div class="row click" data-id="${p.id}">
-      <div class="grow"><div class="t">${esc(p.title)}</div><div class="d mono">${esc(icaos.slice(0, 5).join(' · '))}${icaos.length > 5 ? ' …' : ''}</div></div>
+      <div class="grow"><div class="t">${esc(packageTitle(p))}</div><div class="d mono">${esc(icaos.slice(0, 5).join(' · '))}${icaos.length > 5 ? ' …' : ''}</div></div>
       ${removable ? `<button class="btn sm icon ghost" data-unsel="${p.id}" title="${esc(t('unselect'))}">${icon('close')}</button>` : ''}
       <button class="switch ${p.enabled ? 'on' : ''}" data-sw="${p.id}"></button></div>`).join('');
 }
@@ -1319,12 +1365,13 @@ function bindSideList(box) {
 function groupByPkg(filter) {
   const seen = new Map();
   for (const { a } of S.mapMarkers || []) {
+    if (a.official) continue;
     const p = pkgById(a.pkg.id) || a.pkg;
     if (!filter(p, a)) continue;
     if (!seen.has(p.id)) seen.set(p.id, { p, icaos: [] });
-    seen.get(p.id).icaos.push(a.icao);
+    seen.get(p.id).icaos.push(airportDisplayName(a));
   }
-  return [...seen.values()].sort((x, y) => (y.p.enabled - x.p.enabled) || x.p.title.localeCompare(y.p.title));
+  return [...seen.values()].sort((x, y) => (y.p.enabled - x.p.enabled) || packageTitle(x.p).localeCompare(packageTitle(y.p)));
 }
 function renderInView() {
   const box = $('#map-scroll');
@@ -1408,8 +1455,8 @@ function computePlan() {
     if (catOf(p) !== 'airport' || !p.airports.length) continue;
     let best = Infinity; let which = '';
     for (const a of p.airports.slice(0, 200)) {
-      for (const e of ends) { const d = haversine(a, e); if (d < best) { best = d; which = a.icao; } }
-      if (P.corridor > 0 && best > P.radius) for (const q of pts) { const d = haversine(a, q); if (d <= P.corridor && d < best) { best = d; which = a.icao; } }
+      for (const e of ends) { const d = haversine(a, e); if (d < best) { best = d; which = airportDisplayName(a); } }
+      if (P.corridor > 0 && best > P.radius) for (const q of pts) { const d = haversine(a, q); if (d <= P.corridor && d < best) { best = d; which = airportDisplayName(a); } }
     }
     const within = best <= P.radius || (P.corridor > 0 && best <= P.corridor);
     if (within) match.set(p.id, { p, d: best, icao: which });
@@ -1501,7 +1548,7 @@ function matchAircraft(icao, name) {
   const keys = [norm(icao), ...String(name || '').split(/\s+/).filter((w) => /\d/.test(w)).map(norm)].filter((k) => k.length >= 3);
   if (!keys.length) return null;
   const hits = S.scan.packages.filter((p) => catOf(p) === 'aircraft').filter((p) => {
-    const hay = [p.title, p.folder, ...(p.aircraft || []), ...(p.simObjects || [])].map(norm).join('|');
+    const hay = [packageTitle(p), p.title, p.folder, ...(p.aircraft || []), ...(p.simObjects || [])].map(norm).join('|');
     return keys.some((k) => hay.includes(k));
   });
   return hits.length === 1 ? hits[0] : hits.find((p) => p.enabled) || null;
@@ -1540,7 +1587,7 @@ function renderPlanResult() {
   const r = computePlan();
   if (!r) { box.innerHTML = `<div class="t-md faint">${esc(t('planHint'))}</div>`; return; }
   box.innerHTML = `<div class="section-title-sm section-title">${icon('airport')}${esc(t('matchedAirports', r.match.length))}</div>
-    <div class="diff">${r.match.slice(0, 30).map((x) => `<div class="row"><span class="tag icao acc">${esc(x.icao)}</span><div class="grow"><div class="t-md t">${esc(x.p.title)}</div></div><span class="faint mono">${fmtDist(x.d)}</span>${x.p.enabled ? `<span class="tag ok">${icon('check')}</span>` : ''}</div>`).join('') || `<div class="t-md faint">${esc(t('noMatchedAirports'))}</div>`}</div>
+    <div class="diff">${r.match.slice(0, 30).map((x) => `<div class="row"><span class="tag icao acc">${esc(x.icao)}</span><div class="grow"><div class="t-md t">${esc(packageTitle(x.p))}</div></div><span class="faint mono">${fmtDist(x.d)}</span>${x.p.enabled ? `<span class="tag ok">${icon('check')}</span>` : ''}</div>`).join('') || `<div class="t-md faint">${esc(t('noMatchedAirports'))}</div>`}</div>
     <div class="hstack wrap-row mt-6">
       <span class="tag ok">+${r.enable.length}</span><span class="tag bad">−${r.disable.length}</span></div>
     <div class="hstack wrap-row mt-5">
@@ -1625,7 +1672,7 @@ async function applyProfile(id, additive = false) {
   const d = profileDiff(prof, additive);
   if (!d.enable.length && !d.disable.length && !prof.officialDisabled?.length) { toast(t('profileAlready', prof.name)); return; }
   if (S.settings.confirmBulk && d.enable.length + d.disable.length > 0) {
-    const list = (ids, cls, sign) => ids.slice(0, 40).map((x) => pkgById(x)).filter(Boolean).map((p) => `<div class="row"><span class="tag ${cls}">${sign}</span><div class="grow"><div class="t-md t">${esc(p.title)}</div></div></div>`).join('');
+    const list = (ids, cls, sign) => ids.slice(0, 40).map((x) => pkgById(x)).filter(Boolean).map((p) => `<div class="row"><span class="tag ${cls}">${sign}</span><div class="grow"><div class="t-md t">${esc(packageTitle(p))}</div></div></div>`).join('');
     const ok = await confirmBox(`${t('apply')}: ${prof.name}`,
       `${prof.categories?.length ? `<div class="m-0 banner acc">${icon('filter')}<div>${esc(t('scopeOnly', scopeLabel(prof)))}</div></div>` : ''}<div><span class="tag ok">+${d.enable.length}</span> <span class="tag bad">−${d.disable.length}</span>${d.missing.length ? ` <span class="tag warn">${esc(t('missingN', d.missing.length))}</span>` : ''}</div>
        <div class="scroll-340 diff">${list(d.enable, 'ok', '+')}${list(d.disable, 'bad', '−')}</div>`, t('apply'));
@@ -1835,7 +1882,7 @@ async function viewOfficial(v) {
   const q = F.q.trim().toLowerCase();
   const cats = ['all', 'aircraft', 'livery', 'airport', 'scenery', 'library', 'core', 'other'];
   const count = (c) => L0.packages.filter((p) => c === 'all' || p.category === c).length;
-  const list = L0.packages.filter((p) => (F.cat === 'all' || p.category === F.cat) && (F.state === 'all' || (F.state === 'on') === p.enabled) && (!q || `${p.title} ${p.name} ${p.icao} ${p.creator}`.toLowerCase().includes(q)));
+  const list = L0.packages.filter((p) => (F.cat === 'all' || p.category === F.cat) && (F.state === 'all' || (F.state === 'on') === p.enabled) && (!q || `${packageTitle(p)} ${p.title} ${p.name} ${p.icao} ${p.creator}`.toLowerCase().includes(q)));
   const off = L0.packages.filter((p) => !p.enabled).length;
   v.innerHTML = `
     <div class="banner warn">${icon('warn')}<div class="grow">${esc(t('officialWarn'))}</div></div>
@@ -1855,7 +1902,7 @@ async function viewOfficial(v) {
       ${list.slice(0, 1500).map((p) => `<tr class="${p.enabled ? '' : 'off'}" data-on="${esc(p.name)}">
         <td class="w-52"><button class="switch ${p.enabled ? 'on' : ''}" data-osw="${esc(p.name)}"></button></td>
         <td class="w-76"><div class="mini">${p.thumb ? `<img data-src="${esc(p.thumb)}" alt="">` : ''}</div></td>
-        <td><div class="lt">${esc(p.title)}</div><div class="ld mono">${esc(p.name)}</div></td>
+        <td><div class="lt">${esc(packageTitle(p))}</div><div class="ld mono">${esc(p.name)}</div></td>
         <td><span class="tag">${esc(p.category === 'core' ? t('cat_core') : t('cat_' + p.category))}</span></td>
         <td><div class="muted ld">${esc(p.creator)}</div></td>
         <td>${p.icao ? `<span class="tag icao acc">${esc(p.icao)}</span>` : ''}</td>
@@ -1904,18 +1951,33 @@ function viewHealth(v) {
   const score = Math.max(0, 100 - e * 15 - w * 5 - n);
   const col = score > 85 ? 'var(--ok)' : score > 60 ? 'var(--warn)' : 'var(--bad)';
   const C = 2 * Math.PI * 30;
+  const issueRows = (items, ignored = false) => items.map((entry) => {
+    const i = ignored ? entry.issue : entry;
+    return `<div class="issue">
+      <div class="sev ${i.severity}">${icon(i.severity === 'error' ? 'error' : i.severity === 'warn' ? 'warn' : 'info')}</div>
+      <div class="grow"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.detail)}</div>
+        ${i.paths.length ? `<div class="paths">${i.paths.slice(0, 6).map((p) => `<span>${esc(p)}</span>`).join('')}</div>` : ''}
+        ${i.packages.length && i.kind !== 'native' ? `<div class="mt-4 chips">${i.packages.slice(0, 6).map((id) => pkgById(id)).filter(Boolean).map((p) => `<button class="chip-xs chip" data-open="${esc(p.id)}">${esc(packageTitle(p))}</button>`).join('')}</div>` : ''}
+      </div>
+      ${ignored ? `<button class="btn sm" data-restore="${esc(entry.key)}">${esc(t('restoreFinding'))}</button>` : `${i.fix ? `<button class="btn sm" data-fix="${esc(i.id)}">${icon('wand')}${esc(t('fix_' + i.fix) || i.fixLabel)}</button>` : ''}<button class="btn sm" data-ignore="${esc(i.ignoreKey)}">${esc(t('ignoreFinding'))}</button>`}</div>`;
+  }).join('');
   v.innerHTML = `<div class="card health-score">
       <svg class="ring" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="var(--s3)" stroke-width="8"/><circle cx="37" cy="37" r="30" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * score) / 100} ${C}" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${score}</text></svg>
       <div><div class="title-lg">${esc(I.length ? t('issuesFound', I.length) : t('allGood'))}</div>
       <div class="mt-4 chips"><span class="tag bad">${e} ${esc(t('errors'))}</span><span class="tag warn">${w} ${esc(t('warnings'))}</span><span class="tag acc">${n} ${esc(t('tips'))}</span></div></div></div>
-    ${I.length ? `<div class="mt-8 card list">${I.map((i) => `<div class="issue">
-      <div class="sev ${i.severity}">${icon(i.severity === 'error' ? 'error' : i.severity === 'warn' ? 'warn' : 'info')}</div>
-      <div class="grow"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.detail)}</div>
-        ${i.paths.length ? `<div class="paths">${i.paths.slice(0, 6).map((p) => `<span>${esc(p)}</span>`).join('')}</div>` : ''}
-        ${i.packages.length && i.kind !== 'native' ? `<div class="mt-4 chips">${i.packages.slice(0, 6).map((id) => pkgById(id)).filter(Boolean).map((p) => `<button class="chip-xs chip" data-open="${p.id}">${esc(p.title)}</button>`).join('')}</div>` : ''}
-      </div>
-      ${i.fix ? `<button class="btn sm" data-fix="${esc(i.id)}">${icon('wand')}${esc(t('fix_' + i.fix) || i.fixLabel)}</button>` : ''}</div>`).join('')}</div>` : ''}`;
+    ${I.length ? `<div class="mt-8 card list">${issueRows(I)}</div>` : ''}
+    ${S.ignoredIssues.length ? `<section class="mt-8"><h2 class="title-lg">${esc(t('ignoredFindings'))} <span class="tag">${S.ignoredIssues.length}</span></h2><div class="mt-4 card list">${issueRows(S.ignoredIssues, true)}</div></section>` : ''}`;
   $$('[data-open]', v).forEach((b) => (b.onclick = () => openSheet(b.dataset.open)));
+  $$('[data-ignore]', v).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await invoke('ignore_finding', { key: b.dataset.ignore }); await loadIssues(); }
+    catch (e2) { toast(errMsg(e2), 'bad'); b.disabled = false; }
+  }));
+  $$('[data-restore]', v).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await invoke('restore_finding', { key: b.dataset.restore }); await loadIssues(); }
+    catch (e2) { toast(errMsg(e2), 'bad'); b.disabled = false; }
+  }));
   $$('[data-fix]', v).forEach((b) => (b.onclick = async () => {
     const i = I.find((x) => x.id === b.dataset.fix);
     if (i.fix === 'relocate') { relocateDialog(i.packages); return; }

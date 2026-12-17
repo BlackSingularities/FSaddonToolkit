@@ -821,6 +821,7 @@ details.panel[open] > summary .chev { transform: rotate(90deg); }
 .check-box { width: 16px; height: 16px; }
 .field { display: flex; flex-direction: column; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--text-3); }
 .map-legend i.dot-on { background: var(--ok); }
+.map-legend i.dot-official { background: #3989ff; }
 .map-legend i.dot-off { background: var(--pin-off); }
 .map-legend i.dot-sel { background: transparent; border-color: var(--acc); }
 

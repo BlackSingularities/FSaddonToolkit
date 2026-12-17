@@ -9,6 +9,7 @@ mod health;
 mod install;
 mod links;
 mod official;
+mod official_map;
 mod package;
 mod sim;
 mod simbrief;
@@ -40,7 +41,10 @@ impl AppState {
 
     fn installation(&self, settings: &Settings) -> Option<sim::Installation> {
         let list = self.installs.lock().unwrap_or_else(|e| e.into_inner());
-        list.iter().find(|i| i.id == settings.installation_id).or(list.first()).cloned()
+        list.iter()
+            .find(|i| i.id == settings.installation_id)
+            .or(list.first())
+            .cloned()
     }
 
     fn layout(&self) -> Result<(Settings, Layout), String> {
@@ -57,7 +61,11 @@ impl AppState {
         // Pakiety zewnętrzne zapamiętujemy, żeby po wyłączeniu nie zniknęły z listy.
         let mut changed = false;
         for p in scan.packages.iter().filter(|p| p.source == "external") {
-            if !settings.external.iter().any(|e| links::norm(Path::new(e)) == links::norm(Path::new(&p.path))) {
+            if !settings
+                .external
+                .iter()
+                .any(|e| links::norm(Path::new(e)) == links::norm(Path::new(&p.path)))
+            {
                 settings.external.push(p.path.clone());
                 changed = true;
             }
@@ -131,15 +139,26 @@ fn save_settings(state: St, settings: Settings) -> Result<Settings, String> {
     for l in s.libraries.iter_mut() {
         let main = links::norm(Path::new(&l.path));
         let mut seen = std::collections::HashSet::from([main]);
-        l.folders.retain(|f| !f.trim().is_empty() && seen.insert(links::norm(Path::new(f))));
+        l.folders
+            .retain(|f| !f.trim().is_empty() && seen.insert(links::norm(Path::new(f))));
         if l.id.is_empty() {
             l.id = store::new_id();
         }
         if l.name.trim().is_empty() {
-            l.name = Path::new(&l.path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| l.path.clone());
+            l.name = Path::new(&l.path)
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| l.path.clone());
         }
     }
-    s.meta.retain(|_, m| m.favorite || m.locked || !m.category.is_empty() || !m.tags.is_empty() || !m.note.is_empty() || !m.requires.is_empty());
+    s.meta.retain(|_, m| {
+        m.favorite
+            || m.locked
+            || !m.category.is_empty()
+            || !m.tags.is_empty()
+            || !m.note.is_empty()
+            || !m.requires.is_empty()
+    });
     for m in s.meta.values_mut() {
         for r in m.requires.iter_mut() {
             *r = r.trim().to_lowercase();
@@ -150,13 +169,22 @@ fn save_settings(state: St, settings: Settings) -> Result<Settings, String> {
     }
     let old = state.settings();
     state.store.save("settings.json", &s)?;
-    let layout_changed = old.libraries.iter().flat_map(|l| l.roots()).ne(s.libraries.iter().flat_map(|l| l.roots()))
+    let layout_changed = old
+        .libraries
+        .iter()
+        .flat_map(|l| l.roots())
+        .ne(s.libraries.iter().flat_map(|l| l.roots()))
         || old.custom_community != s.custom_community
         || old.installation_id != s.installation_id
         || old.parking != s.parking
         || old.target_community != s.target_community
         || old.meta.len() != s.meta.len()
-        || old.meta.iter().any(|(k, v)| s.meta.get(k).map(|n| serde_json::to_string(n).ok() != serde_json::to_string(v).ok()).unwrap_or(true));
+        || old.meta.iter().any(|(k, v)| {
+            s.meta
+                .get(k)
+                .map(|n| serde_json::to_string(n).ok() != serde_json::to_string(v).ok())
+                .unwrap_or(true)
+        });
     if layout_changed {
         *state.last.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
@@ -179,20 +207,30 @@ fn check_library(state: St, path: String) -> Result<Library, String> {
         }
     }
     if links::norm(&layout.parking) == n {
-        return Err(tr!("To jest folder wyłączonych pakietów – wybierz inny", "This is the disabled-packages folder – pick another one"));
+        return Err(tr!(
+            "To jest folder wyłączonych pakietów – wybierz inny",
+            "This is the disabled-packages folder – pick another one"
+        ));
     }
     for l in &settings.libraries {
         for root in l.roots() {
             let ln = links::norm(Path::new(root));
             if ln == n || n.starts_with(&format!("{ln}\\")) || ln.starts_with(&format!("{n}\\")) {
-                return Err(tr!("Ten folder pokrywa się z biblioteką „{}”", "This folder overlaps the library “{}”", l.name));
+                return Err(tr!(
+                    "Ten folder pokrywa się z biblioteką „{}”",
+                    "This folder overlaps the library “{}”",
+                    l.name
+                ));
             }
         }
     }
     Ok(Library {
         folders: vec![],
         id: store::new_id(),
-        name: p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.clone()),
+        name: p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.clone()),
         path: links::clean(&p).to_string_lossy().into_owned(),
     })
 }
@@ -202,6 +240,22 @@ fn installations(state: St) -> Vec<sim::Installation> {
     let list = sim::detect();
     *state.installs.lock().unwrap_or_else(|e| e.into_inner()) = list.clone();
     list
+}
+
+/// Active, verified official airport markers are supplied separately from the Community scan.
+#[tauri::command]
+fn official_airport_markers(state: St) -> Result<official_map::OfficialAirportMap, String> {
+    let settings = state.settings();
+    let installation = state.installation(&settings);
+    let content_xml = installation
+        .as_ref()
+        .and_then(|i| i.content_xml.as_deref())
+        .map(Path::new);
+    let communities = installation
+        .as_ref()
+        .map(|i| i.communities.as_slice())
+        .unwrap_or_default();
+    official_map::list(content_xml, communities)
 }
 
 // ───────────────────────────── Skan i przełączanie ─────────────────────────────
@@ -220,7 +274,12 @@ async fn scan(app: AppHandle, force: bool) -> Result<ScanOut, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         if force {
-            state.scan_cache.lock().unwrap_or_else(|e| e.into_inner()).entries.clear();
+            state
+                .scan_cache
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .entries
+                .clear();
         }
         let settings = state.settings();
         let installation = state.installation(&settings);
@@ -239,7 +298,11 @@ async fn scan(app: AppHandle, force: bool) -> Result<ScanOut, String> {
                 error: e,
             },
         };
-        Ok(ScanOut { scan, installation, sim_running: sim::is_running() })
+        Ok(ScanOut {
+            scan,
+            installation,
+            sim_running: sim::is_running(),
+        })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -250,18 +313,37 @@ fn find<'a>(scan: &'a Scan, id: &str) -> Option<&'a Pkg> {
 }
 
 /// Włącza i wyłącza pakiety w jednej partii (jedna pozycja w historii, jedno „cofnij”).
-fn apply(state: &AppState, enable: &[String], disable: &[String], label: &str) -> Result<OpResult, String> {
+fn apply(
+    state: &AppState,
+    enable: &[String],
+    disable: &[String],
+    label: &str,
+) -> Result<OpResult, String> {
     let _lock = state.ops.lock().unwrap_or_else(|e| e.into_inner());
     let (settings, layout) = state.layout()?;
     state.guard_sim(&settings)?;
     let scan = state.rescan()?;
     let mut journal = Journal::new(label);
-    let mut res = OpResult { batch: journal.batch.clone(), ..Default::default() };
-    let err = |p: Option<&Pkg>, id: &str, message: String| OpError { id: id.into(), title: p.map(|p| p.info.title.clone()).unwrap_or_default(), message };
+    let mut res = OpResult {
+        batch: journal.batch.clone(),
+        ..Default::default()
+    };
+    let err = |p: Option<&Pkg>, id: &str, message: String| OpError {
+        id: id.into(),
+        title: p.map(|p| p.info.title.clone()).unwrap_or_default(),
+        message,
+    };
     // Najpierw wyłączanie – zwalnia nazwy w Community dla innych kopii.
     for id in disable {
         let Some(p) = find(&scan, id) else {
-            res.errors.push(err(None, id, tr!("Pakiet zniknął z dysku", "The package is gone from the disk")));
+            res.errors.push(err(
+                None,
+                id,
+                tr!(
+                    "Pakiet zniknął z dysku",
+                    "The package is gone from the disk"
+                ),
+            ));
             continue;
         };
         match engine::disable(&layout, p, &mut journal) {
@@ -271,10 +353,21 @@ fn apply(state: &AppState, enable: &[String], disable: &[String], label: &str) -
         }
     }
     // Po wyłączeniach stan się zmienił – odświeżamy, żeby kontrola kopii widziała prawdę.
-    let scan = if disable.is_empty() { scan } else { state.rescan()? };
+    let scan = if disable.is_empty() {
+        scan
+    } else {
+        state.rescan()?
+    };
     for id in enable {
         let Some(p) = find(&scan, id) else {
-            res.errors.push(err(None, id, tr!("Pakiet zniknął z dysku", "The package is gone from the disk")));
+            res.errors.push(err(
+                None,
+                id,
+                tr!(
+                    "Pakiet zniknął z dysku",
+                    "The package is gone from the disk"
+                ),
+            ));
             continue;
         };
         match engine::enable(&layout, &scan.packages, p, &mut journal) {
@@ -289,19 +382,43 @@ fn apply(state: &AppState, enable: &[String], disable: &[String], label: &str) -
 }
 
 #[tauri::command]
-async fn set_enabled(app: AppHandle, ids: Vec<String>, enabled: bool, label: Option<String>) -> Result<OpResult, String> {
+async fn set_enabled(
+    app: AppHandle,
+    ids: Vec<String>,
+    enabled: bool,
+    label: Option<String>,
+) -> Result<OpResult, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
-        let label = label.unwrap_or_else(|| if enabled { tr!("Włączenie", "Enable") } else { tr!("Wyłączenie", "Disable") });
-        if enabled { apply(&state, &ids, &[], &label) } else { apply(&state, &[], &ids, &label) }
+        let label = label.unwrap_or_else(|| {
+            if enabled {
+                tr!("Włączenie", "Enable")
+            } else {
+                tr!("Wyłączenie", "Disable")
+            }
+        });
+        if enabled {
+            apply(&state, &ids, &[], &label)
+        } else {
+            apply(&state, &[], &ids, &label)
+        }
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-async fn apply_changes(app: AppHandle, enable: Vec<String>, disable: Vec<String>, label: String) -> Result<OpResult, String> {
-    tauri::async_runtime::spawn_blocking(move || apply(&app.state::<AppState>(), &enable, &disable, &label)).await.map_err(|e| e.to_string())?
+async fn apply_changes(
+    app: AppHandle,
+    enable: Vec<String>,
+    disable: Vec<String>,
+    label: String,
+) -> Result<OpResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        apply(&app.state::<AppState>(), &enable, &disable, &label)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -321,11 +438,22 @@ async fn undo_batch(app: AppHandle, batch: String) -> Result<OpResult, String> {
         state.guard_sim(&settings)?;
         let mode = links::Mode::parse(&settings.link_mode);
         let mut all = state.store.journal();
-        let mut res = OpResult { batch: batch.clone(), ..Default::default() };
+        let mut res = OpResult {
+            batch: batch.clone(),
+            ..Default::default()
+        };
         let mut official: HashMap<String, bool> = HashMap::new();
-        for e in all.iter_mut().rev().filter(|e| e.batch == batch && !e.undone) {
+        for e in all
+            .iter_mut()
+            .rev()
+            .filter(|e| e.batch == batch && !e.undone)
+        {
             if let Op::Official { name, from, .. } = &e.op {
-                official.insert(name.clone(), !(from.eq_ignore_ascii_case("UserDisabled") || from.eq_ignore_ascii_case("false")));
+                official.insert(
+                    name.clone(),
+                    !(from.eq_ignore_ascii_case("UserDisabled")
+                        || from.eq_ignore_ascii_case("false")),
+                );
                 e.undone = true;
                 res.changed += 1;
                 continue;
@@ -335,12 +463,20 @@ async fn undo_batch(app: AppHandle, batch: String) -> Result<OpResult, String> {
                     e.undone = true;
                     res.changed += 1;
                 }
-                Err(m) => res.errors.push(OpError { id: String::new(), title: e.title.clone(), message: m }),
+                Err(m) => res.errors.push(OpError {
+                    id: String::new(),
+                    title: e.title.clone(),
+                    message: m,
+                }),
             }
         }
         if !official.is_empty() {
             if let Some(path) = state.installation(&settings).and_then(|i| i.content_xml) {
-                official::set(Path::new(&path), &official, &state.store.dir.join("content-backups"))?;
+                official::set(
+                    Path::new(&path),
+                    &official,
+                    &state.store.dir.join("content-backups"),
+                )?;
             }
         }
         state.store.save("history.json", &all)?;
@@ -401,7 +537,12 @@ async fn thumb(app: AppHandle, path: String) -> Result<String, String> {
         if meta.len() < 160 * 1024 {
             return Ok(path);
         }
-        let mtime = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+        let mtime = meta
+            .modified()
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
         let key = engine::id_of(Path::new(&format!("{path}|{}|{mtime}", meta.len())));
         let dir = app.state::<AppState>().cache_dir.join("thumbs");
         let out = dir.join(format!("{key}.jpg"));
@@ -410,8 +551,15 @@ async fn thumb(app: AppHandle, path: String) -> Result<String, String> {
         }
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let img = image::open(&src).map_err(|e| tr!("Miniatura: {e}", "Thumbnail: {e}"))?;
-        let small = if img.width() > 560 { img.thumbnail(560, 560 * img.height() / img.width().max(1)) } else { img };
-        small.to_rgb8().save_with_format(&out, image::ImageFormat::Jpeg).map_err(|e| tr!("Miniatura: {e}", "Thumbnail: {e}"))?;
+        let small = if img.width() > 560 {
+            img.thumbnail(560, 560 * img.height() / img.width().max(1))
+        } else {
+            img
+        };
+        small
+            .to_rgb8()
+            .save_with_format(&out, image::ImageFormat::Jpeg)
+            .map_err(|e| tr!("Miniatura: {e}", "Thumbnail: {e}"))?;
         Ok(out.to_string_lossy().into_owned())
     })
     .await
@@ -433,10 +581,13 @@ fn package_details(state: St, id: String) -> Result<Details, String> {
     let scan = state.current()?;
     let p = find(&scan, &id).ok_or_else(|| tr!("Nie ma takiego pakietu", "No such package"))?;
     let raw = std::fs::read_to_string(Path::new(&p.path).join("manifest.json")).unwrap_or_default();
-    let v: serde_json::Value = serde_json::from_str(raw.trim_start_matches('\u{feff}')).unwrap_or_default();
+    let v: serde_json::Value =
+        serde_json::from_str(raw.trim_start_matches('\u{feff}')).unwrap_or_default();
     let mut notes = String::new();
     if let Some(n) = v.get("release_notes") {
-        let pick = n.get("neutral").or_else(|| n.as_object().and_then(|o| o.values().next()));
+        let pick = n
+            .get("neutral")
+            .or_else(|| n.as_object().and_then(|o| o.values().next()));
         if let Some(obj) = pick.and_then(|x| x.as_object()) {
             for (k, val) in obj {
                 if let Some(t) = val.as_str().filter(|t| !t.trim().is_empty()) {
@@ -451,7 +602,11 @@ fn package_details(state: St, id: String) -> Result<Details, String> {
         .filter(|o| o.key != p.key && o.requires().iter().any(|(k, _)| *k == p.key))
         .map(|o| o.id.clone())
         .collect();
-    Ok(Details { manifest: raw.chars().take(20_000).collect(), release_notes: notes, dependents })
+    Ok(Details {
+        manifest: raw.chars().take(20_000).collect(),
+        release_notes: notes,
+        dependents,
+    })
 }
 
 #[tauri::command]
@@ -481,13 +636,21 @@ async fn trash_packages(app: AppHandle, ids: Vec<String>) -> Result<OpResult, St
             let Some(p) = find(&scan, id) else { continue };
             if !p.link.is_empty() {
                 if let Err(e) = links::remove(Path::new(&p.link)) {
-                    res.errors.push(OpError { id: id.clone(), title: p.info.title.clone(), message: e });
+                    res.errors.push(OpError {
+                        id: id.clone(),
+                        title: p.info.title.clone(),
+                        message: e,
+                    });
                     continue;
                 }
             }
             match trash::delete(&p.path) {
                 Ok(()) => res.changed += 1,
-                Err(e) => res.errors.push(OpError { id: id.clone(), title: p.info.title.clone(), message: tr!("Kosz: {e}", "Recycle Bin: {e}") }),
+                Err(e) => res.errors.push(OpError {
+                    id: id.clone(),
+                    title: p.info.title.clone(),
+                    message: tr!("Kosz: {e}", "Recycle Bin: {e}"),
+                }),
             }
         }
         state.rescan()?;
@@ -521,8 +684,22 @@ struct Job {
 
 impl Job {
     fn new(app: &AppHandle, label: &str, steps: usize) -> Self {
-        let ev = JobEvent { id: store::new_id(), label: label.into(), detail: String::new(), done: 0, total: 0, step: 0, steps, finished: false, errors: vec![], changed: 0 };
-        Self { app: app.clone(), ev }
+        let ev = JobEvent {
+            id: store::new_id(),
+            label: label.into(),
+            detail: String::new(),
+            done: 0,
+            total: 0,
+            step: 0,
+            steps,
+            finished: false,
+            errors: vec![],
+            changed: 0,
+        };
+        Self {
+            app: app.clone(),
+            ev,
+        }
     }
     fn emit(&self) {
         let _ = self.app.emit("job", self.ev.clone());
@@ -545,8 +722,17 @@ fn relocate(app: AppHandle, ids: Vec<String>, library_id: String) -> Result<Stri
     let state = app.state::<AppState>();
     let (settings, _) = state.layout()?;
     state.guard_sim(&settings)?;
-    let lib = settings.libraries.iter().find(|l| l.id == library_id).cloned().ok_or_else(|| tr!("Nie ma takiej biblioteki", "No such library"))?;
-    let mut job = Job::new(&app, &tr!("Przenoszenie do „{}”", "Moving to “{}”", lib.name), ids.len());
+    let lib = settings
+        .libraries
+        .iter()
+        .find(|l| l.id == library_id)
+        .cloned()
+        .ok_or_else(|| tr!("Nie ma takiej biblioteki", "No such library"))?;
+    let mut job = Job::new(
+        &app,
+        &tr!("Przenoszenie do „{}”", "Moving to “{}”", lib.name),
+        ids.len(),
+    );
     let id = job.ev.id.clone();
     std::thread::spawn(move || {
         let app = job.app.clone();
@@ -585,11 +771,31 @@ fn relocate(app: AppHandle, ids: Vec<String>, library_id: String) -> Result<Stri
 }
 
 #[tauri::command]
-fn install_addons(app: AppHandle, paths: Vec<String>, library_id: String, enable: bool, replace: bool) -> Result<String, String> {
+fn install_addons(
+    app: AppHandle,
+    paths: Vec<String>,
+    library_id: String,
+    enable: bool,
+    replace: bool,
+) -> Result<String, String> {
     let state = app.state::<AppState>();
     let settings = state.settings();
-    let lib = settings.libraries.iter().find(|l| l.id == library_id).cloned().ok_or_else(|| tr!("Najpierw dodaj bibliotekę dodatków w ustawieniach", "Add an add-on library in settings first"))?;
-    let mut job = Job::new(&app, &tr!("Instalacja do „{}”", "Installing to “{}”", lib.name), paths.len());
+    let lib = settings
+        .libraries
+        .iter()
+        .find(|l| l.id == library_id)
+        .cloned()
+        .ok_or_else(|| {
+            tr!(
+                "Najpierw dodaj bibliotekę dodatków w ustawieniach",
+                "Add an add-on library in settings first"
+            )
+        })?;
+    let mut job = Job::new(
+        &app,
+        &tr!("Instalacja do „{}”", "Installing to “{}”", lib.name),
+        paths.len(),
+    );
     let id = job.ev.id.clone();
     std::thread::spawn(move || {
         let app = job.app.clone();
@@ -615,7 +821,11 @@ fn install_addons(app: AppHandle, paths: Vec<String>, library_id: String, enable
                 } else if install::is_archive(&p) {
                     install::install_archive(&p, &root, replace, &mut errors, &mut tick)
                 } else {
-                    errors.push(tr!("{}: obsługiwane są foldery oraz archiwa ZIP, RAR i 7z", "{}: only folders and ZIP, RAR and 7z archives are supported", p.display()));
+                    errors.push(tr!(
+                        "{}: obsługiwane są foldery oraz archiwa ZIP, RAR i 7z",
+                        "{}: only folders and ZIP, RAR and 7z archives are supported",
+                        p.display()
+                    ));
                     vec![]
                 };
                 job.ev.changed += got.len();
@@ -625,9 +835,17 @@ fn install_addons(app: AppHandle, paths: Vec<String>, library_id: String, enable
         }
         if let Ok(scan) = state.rescan() {
             if enable && !installed.is_empty() {
-                let ids: Vec<String> = installed.iter().map(|i| engine::id_of(Path::new(&i.path))).filter(|id| scan.packages.iter().any(|p| &p.id == id)).collect();
+                let ids: Vec<String> = installed
+                    .iter()
+                    .map(|i| engine::id_of(Path::new(&i.path)))
+                    .filter(|id| scan.packages.iter().any(|p| &p.id == id))
+                    .collect();
                 match apply(&state, &ids, &[], "Instalacja") {
-                    Ok(r) => job.ev.errors.extend(r.errors.into_iter().map(|e| format!("{}: {}", e.title, e.message))),
+                    Ok(r) => job.ev.errors.extend(
+                        r.errors
+                            .into_iter()
+                            .map(|e| format!("{}: {}", e.title, e.message)),
+                    ),
                     Err(e) => job.ev.errors.push(e),
                 }
             }
@@ -641,11 +859,17 @@ fn install_addons(app: AppHandle, paths: Vec<String>, library_id: String, enable
 
 fn official_names(state: &AppState) -> HashSet<String> {
     let settings = state.settings();
-    let Some(inst) = state.installation(&settings) else { return HashSet::new() };
-    let Some(path) = inst.content_xml else { return HashSet::new() };
+    let Some(inst) = state.installation(&settings) else {
+        return HashSet::new();
+    };
+    let Some(path) = inst.content_xml else {
+        return HashSet::new();
+    };
     let text = std::fs::read_to_string(path).unwrap_or_default();
     let re = regex::Regex::new(r#"name="(?:fs\d\d-|communityfs\d\d-)?([^"]+)""#).unwrap();
-    re.captures_iter(&text).map(|c| c[1].to_lowercase()).collect()
+    re.captures_iter(&text)
+        .map(|c| c[1].to_lowercase())
+        .collect()
 }
 
 #[tauri::command]
@@ -654,14 +878,81 @@ async fn health(app: AppHandle) -> Result<Vec<health::Issue>, String> {
         let state = app.state::<AppState>();
         // Raport tuż po skanie – bierzemy ostatni wynik zamiast skanować drugi raz.
         let scan = state.current()?;
-        Ok(health::check(&scan, &official_names(&state)))
+        let issues = health::check(&scan, &official_names(&state));
+        Ok(health::filter_ignored(
+            issues,
+            &state.store.ignored_findings(),
+        ))
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-async fn fix_issue(app: AppHandle, fix: String, packages: Vec<String>, paths: Vec<String>) -> Result<String, String> {
+async fn ignored_findings(app: AppHandle) -> Result<Vec<health::IgnoredFinding>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(state.store.ignored_findings())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn ignore_finding(
+    app: AppHandle,
+    key: String,
+) -> Result<Vec<health::IgnoredFinding>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let scan = state.current()?;
+        let issue = health::check(&scan, &official_names(&state))
+            .into_iter()
+            .find(|issue| issue.ignore_key == key)
+            .ok_or_else(|| {
+                tr!(
+                    "To ustalenie już się zmieniło",
+                    "This finding has changed and is no longer current"
+                )
+            })?;
+        let mut ignored = state.store.ignored_findings();
+        if !ignored.iter().any(|item| item.key == key) {
+            ignored.push(health::IgnoredFinding {
+                key,
+                issue,
+                ignored_at: store::now(),
+            });
+            state.store.save_ignored_findings(&ignored)?;
+        }
+        Ok(ignored)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn restore_finding(
+    app: AppHandle,
+    key: String,
+) -> Result<Vec<health::IgnoredFinding>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let mut ignored = state.store.ignored_findings();
+        ignored.retain(|item| item.key != key);
+        state.store.save_ignored_findings(&ignored)?;
+        Ok(ignored)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn fix_issue(
+    app: AppHandle,
+    fix: String,
+    packages: Vec<String>,
+    paths: Vec<String>,
+) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let (settings, layout) = state.layout()?;
@@ -679,7 +970,10 @@ async fn fix_issue(app: AppHandle, fix: String, packages: Vec<String>, paths: Ve
                 let mut n = 0;
                 for p in &paths {
                     let wrapper = PathBuf::from(p);
-                    let community = wrapper.parent().map(Path::to_path_buf).unwrap_or(layout.target.clone());
+                    let community = wrapper
+                        .parent()
+                        .map(Path::to_path_buf)
+                        .unwrap_or(layout.target.clone());
                     n += install::flatten(&wrapper, &community)?;
                 }
                 tr!("Wyciągnięto pakiety: {n}", "Packages pulled out: {n}")
@@ -687,15 +981,27 @@ async fn fix_issue(app: AppHandle, fix: String, packages: Vec<String>, paths: Ve
             "trash" => {
                 for p in &paths {
                     if links::is_link(Path::new(p)) {
-                        return Err(tr!("To jest łącze – użyj „Usuń łącze”", "This is a link – use “Remove link”"));
+                        return Err(tr!(
+                            "To jest łącze – użyj „Usuń łącze”",
+                            "This is a link – use “Remove link”"
+                        ));
                     }
                     trash::delete(p).map_err(|e| tr!("Kosz: {e}", "Recycle Bin: {e}"))?;
                 }
                 tr!("Przeniesiono do kosza", "Moved to the Recycle Bin")
             }
             "enable" => {
-                let r = apply(&state, &packages[..1.min(packages.len())], &[], &tr!("Włączenie zależności", "Enable dependency"))?;
-                r.errors.first().map(|e| e.message.clone()).map(Err).unwrap_or(Ok(tr!("Włączono zależność", "Dependency enabled")))?
+                let r = apply(
+                    &state,
+                    &packages[..1.min(packages.len())],
+                    &[],
+                    &tr!("Włączenie zależności", "Enable dependency"),
+                )?;
+                r.errors
+                    .first()
+                    .map(|e| e.message.clone())
+                    .map(Err)
+                    .unwrap_or(Ok(tr!("Włączono zależność", "Dependency enabled")))?
             }
             "layout" => {
                 let scan = state.current()?;
@@ -706,15 +1012,27 @@ async fn fix_issue(app: AppHandle, fix: String, packages: Vec<String>, paths: Ve
                         n += 1;
                     }
                 }
-                tr!("Odtworzono layout.json: {n}", "layout.json regenerated: {n}")
+                tr!(
+                    "Odtworzono layout.json: {n}",
+                    "layout.json regenerated: {n}"
+                )
             }
             "disable-copies" => {
                 // Zostaje kopia z biblioteki (albo pierwsza), pozostałe wyłączamy.
                 let scan = state.current()?;
-                let mut copies: Vec<&Pkg> = packages.iter().filter_map(|id| find(&scan, id)).filter(|p| p.enabled).collect();
+                let mut copies: Vec<&Pkg> = packages
+                    .iter()
+                    .filter_map(|id| find(&scan, id))
+                    .filter(|p| p.enabled)
+                    .collect();
                 copies.sort_by_key(|p| (p.source != "library", p.source != "community"));
                 let off: Vec<String> = copies.iter().skip(1).map(|p| p.id.clone()).collect();
-                let r = apply(&state, &[], &off, &tr!("Usunięcie duplikatów", "Remove duplicates"))?;
+                let r = apply(
+                    &state,
+                    &[],
+                    &off,
+                    &tr!("Usunięcie duplikatów", "Remove duplicates"),
+                )?;
                 tr!("Wyłączono kopie: {}", "Copies disabled: {}", r.changed)
             }
             _ => return Err(tr!("Nieznana naprawa", "Unknown fix")),
@@ -733,8 +1051,18 @@ async fn official_list(app: AppHandle) -> Result<official::OfficialList, String>
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let settings = state.settings();
-        let inst = state.installation(&settings).ok_or_else(|| tr!("Nie wykryto instalacji MSFS", "No MSFS installation detected"))?;
-        let path = inst.content_xml.clone().ok_or_else(|| tr!("Nie znaleziono pliku Content.xml – uruchom symulator przynajmniej raz", "Content.xml not found – start the simulator at least once"))?;
+        let inst = state.installation(&settings).ok_or_else(|| {
+            tr!(
+                "Nie wykryto instalacji MSFS",
+                "No MSFS installation detected"
+            )
+        })?;
+        let path = inst.content_xml.clone().ok_or_else(|| {
+            tr!(
+                "Nie znaleziono pliku Content.xml – uruchom symulator przynajmniej raz",
+                "Content.xml not found – start the simulator at least once"
+            )
+        })?;
         let streamed = PathBuf::from(&inst.packages_path).join("StreamedPackages");
         official::list(Path::new(&path), &inst.official_dirs, Some(&streamed))
     })
@@ -743,15 +1071,38 @@ async fn official_list(app: AppHandle) -> Result<official::OfficialList, String>
 }
 
 #[tauri::command]
-fn official_set(state: St, changes: HashMap<String, bool>, label: Option<String>) -> Result<usize, String> {
+fn official_set(
+    state: St,
+    changes: HashMap<String, bool>,
+    label: Option<String>,
+) -> Result<usize, String> {
     let settings = state.settings();
     state.guard_sim(&settings)?;
-    let inst = state.installation(&settings).ok_or_else(|| tr!("Nie wykryto instalacji MSFS", "No MSFS installation detected"))?;
-    let path = inst.content_xml.ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
-    let done = official::set(Path::new(&path), &changes, &state.store.dir.join("content-backups"))?;
-    let mut journal = Journal::new(&label.unwrap_or_else(|| tr!("Pakiety oficjalne", "Official packages")));
+    let inst = state.installation(&settings).ok_or_else(|| {
+        tr!(
+            "Nie wykryto instalacji MSFS",
+            "No MSFS installation detected"
+        )
+    })?;
+    let path = inst
+        .content_xml
+        .ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
+    let done = official::set(
+        Path::new(&path),
+        &changes,
+        &state.store.dir.join("content-backups"),
+    )?;
+    let mut journal =
+        Journal::new(&label.unwrap_or_else(|| tr!("Pakiety oficjalne", "Official packages")));
     for (name, from, to) in &done {
-        journal.push(name, Op::Official { name: name.clone(), from: from.clone(), to: to.clone() });
+        journal.push(
+            name,
+            Op::Official {
+                name: name.clone(),
+                from: from.clone(),
+                to: to.clone(),
+            },
+        );
     }
     state.store.append_journal(journal.entries);
     Ok(done.len())
@@ -760,7 +1111,10 @@ fn official_set(state: St, changes: HashMap<String, bool>, label: Option<String>
 #[tauri::command]
 fn official_readonly(state: St, readonly: bool) -> Result<(), String> {
     let settings = state.settings();
-    let path = state.installation(&settings).and_then(|i| i.content_xml).ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
+    let path = state
+        .installation(&settings)
+        .and_then(|i| i.content_xml)
+        .ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
     official::set_readonly(Path::new(&path), readonly)
 }
 
@@ -773,8 +1127,15 @@ fn official_backups(state: St) -> Vec<String> {
 fn official_restore(state: St, backup: String) -> Result<(), String> {
     let settings = state.settings();
     state.guard_sim(&settings)?;
-    let path = state.installation(&settings).and_then(|i| i.content_xml).ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
-    official::restore(Path::new(&path), Path::new(&backup), &state.store.dir.join("content-backups"))
+    let path = state
+        .installation(&settings)
+        .and_then(|i| i.content_xml)
+        .ok_or_else(|| tr!("Nie znaleziono pliku Content.xml", "Content.xml not found"))?;
+    official::restore(
+        Path::new(&path),
+        Path::new(&backup),
+        &state.store.dir.join("content-backups"),
+    )
 }
 
 // ───────────────────────────── Symulator, lotniska ─────────────────────────────
@@ -788,13 +1149,26 @@ struct SimStatus {
 
 #[tauri::command]
 async fn sim_status() -> SimStatus {
-    tauri::async_runtime::spawn_blocking(|| SimStatus { running: sim::is_running(), disks: sim::disks() }).await.unwrap_or(SimStatus { running: false, disks: vec![] })
+    tauri::async_runtime::spawn_blocking(|| SimStatus {
+        running: sim::is_running(),
+        disks: sim::disks(),
+    })
+    .await
+    .unwrap_or(SimStatus {
+        running: false,
+        disks: vec![],
+    })
 }
 
 #[tauri::command]
 fn launch_sim(state: St) -> Result<(), String> {
     let settings = state.settings();
-    let inst = state.installation(&settings).ok_or_else(|| tr!("Nie wykryto instalacji MSFS", "No MSFS installation detected"))?;
+    let inst = state.installation(&settings).ok_or_else(|| {
+        tr!(
+            "Nie wykryto instalacji MSFS",
+            "No MSFS installation detected"
+        )
+    })?;
     sim::launch(&inst.launch_uri)
 }
 
@@ -822,10 +1196,14 @@ struct UpdateInfo {
 }
 
 fn version_tuple(v: &str) -> Vec<u64> {
-    v.trim_start_matches('v').split(['.', '-']).filter_map(|x| x.parse().ok()).collect()
+    v.trim_start_matches('v')
+        .split(['.', '-'])
+        .filter_map(|x| x.parse().ok())
+        .collect()
 }
 
-const UPDATE_FEED: &str = "https://redzikowski.com/api/releases/repos/BlackSingularities/FSaddonToolkit/releases/latest";
+const UPDATE_FEED: &str =
+    "https://redzikowski.com/api/releases/repos/BlackSingularities/FSaddonToolkit/releases/latest";
 const UPDATE_ASSETS: &str = "https://redzikowski.com/api/projects/fsaddontoolkit/asset/";
 
 #[tauri::command]
@@ -835,18 +1213,40 @@ async fn check_update() -> Result<UpdateInfo, String> {
         .timeout(std::time::Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?;
-    let r = client.get(UPDATE_FEED).send().await.map_err(|e| tr!("Brak połączenia z redzikowski.com: {e}", "Cannot connect to redzikowski.com: {e}"))?;
+    let r = client.get(UPDATE_FEED).send().await.map_err(|e| {
+        tr!(
+            "Brak połączenia z redzikowski.com: {e}",
+            "Cannot connect to redzikowski.com: {e}"
+        )
+    })?;
     if !r.status().is_success() {
-        return Err(tr!("Serwer aktualizacji odpowiedział kodem {}", "The update server responded with code {}", r.status()));
+        return Err(tr!(
+            "Serwer aktualizacji odpowiedział kodem {}",
+            "The update server responded with code {}",
+            r.status()
+        ));
     }
     let v: serde_json::Value = r.json().await.map_err(|e| e.to_string())?;
-    let tag = v.get("tag_name").and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let tag = v
+        .get("tag_name")
+        .and_then(|x| x.as_str())
+        .unwrap_or("")
+        .to_string();
     let kind = update::install_kind();
     let want = update::asset_suffix(kind);
     let download = v.get("assets").and_then(|a| a.as_array()).and_then(|a| {
         a.iter()
-            .find(|x| x.get("name").and_then(|n| n.as_str()).map(|n| n.ends_with(want)).unwrap_or(false))
-            .and_then(|x| x.get("browser_download_url").and_then(|u| u.as_str()).map(String::from))
+            .find(|x| {
+                x.get("name")
+                    .and_then(|n| n.as_str())
+                    .map(|n| n.ends_with(want))
+                    .unwrap_or(false)
+            })
+            .and_then(|x| {
+                x.get("browser_download_url")
+                    .and_then(|u| u.as_str())
+                    .map(String::from)
+            })
     });
     Ok(UpdateInfo {
         available: version_tuple(&tag) > version_tuple(env!("CARGO_PKG_VERSION")),
@@ -861,10 +1261,18 @@ async fn check_update() -> Result<UpdateInfo, String> {
 #[tauri::command]
 async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
     if !url.starts_with(UPDATE_ASSETS) {
-        return Err(tr!("Nieprawidłowy adres aktualizacji", "Invalid update address"));
+        return Err(tr!(
+            "Nieprawidłowy adres aktualizacji",
+            "Invalid update address"
+        ));
     }
     let run = update::install(&url).await?;
-    update::launch(&run).map_err(|e| tr!("Uruchomienie nowej wersji: {e}", "Starting the new version: {e}"))?;
+    update::launch(&run).map_err(|e| {
+        tr!(
+            "Uruchomienie nowej wersji: {e}",
+            "Starting the new version: {e}"
+        )
+    })?;
     app.exit(0);
     Ok(())
 }
@@ -883,10 +1291,19 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let data = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("FSAddonToolkit"));
-            let cache_dir = app.path().app_cache_dir().unwrap_or_else(|_| data.join("cache"));
+            let data = app
+                .path()
+                .app_data_dir()
+                .unwrap_or_else(|_| std::env::temp_dir().join("FSAddonToolkit"));
+            let cache_dir = app
+                .path()
+                .app_cache_dir()
+                .unwrap_or_else(|_| data.join("cache"));
             let _ = std::fs::create_dir_all(&cache_dir);
-            let cache: Cache = std::fs::read(cache_dir.join("scan-cache.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+            let cache: Cache = std::fs::read(cache_dir.join("scan-cache.json"))
+                .ok()
+                .and_then(|b| serde_json::from_slice(&b).ok())
+                .unwrap_or_default();
             app.manage(AppState {
                 store: Store::new(data),
                 cache_dir,
@@ -909,6 +1326,7 @@ pub fn run() {
             save_settings,
             check_library,
             installations,
+            official_airport_markers,
             scan,
             set_enabled,
             apply_changes,
@@ -925,6 +1343,9 @@ pub fn run() {
             relocate,
             install_addons,
             health,
+            ignored_findings,
+            ignore_finding,
+            restore_finding,
             fix_issue,
             official_list,
             official_set,
