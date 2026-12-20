@@ -175,6 +175,11 @@ struct Candidate {
     link: Option<PathBuf>,
 }
 
+/// Ścieżka po rozwiązaniu junctionów i dowiązań; gdy się nie da – bez zmian.
+fn canon(path: &Path) -> PathBuf {
+    std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+}
+
 fn dir_size(path: &Path) -> u64 {
     walkdir::WalkDir::new(path).into_iter().filter_map(Result::ok).filter(|e| e.file_type().is_file()).filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum()
 }
@@ -187,6 +192,11 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
     let mut cands: Vec<Candidate> = vec![];
     let mut by_path: HashMap<String, usize> = HashMap::new();
     let mut lib_stats: Vec<LibStat> = vec![];
+    // Prawdziwe położenia folderów Community (po rozwiązaniu junctionów). Biblioteka, która je
+    // obejmuje (np. dodany sam Community albo jego folder nadrzędny), nie może dawać drugiej,
+    // „wyłączonej” kopii każdego pakietu – te pakiety liczymy tylko jako leżące w Community.
+    let community_roots: Vec<String> = layout.communities.iter().map(|c| links::norm(&canon(c))).collect();
+    let in_community = |n: &str| community_roots.iter().any(|c| n == c || n.strip_prefix(c.as_str()).is_some_and(|r| r.starts_with('\\')));
 
     for lib in &layout.libraries {
         let missing: Vec<String> = lib.roots().filter(|r| !Path::new(r).is_dir()).cloned().collect();
@@ -202,9 +212,12 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
             size: 0,
         });
         for root in lib.roots().map(PathBuf::from).filter(|r| r.is_dir()) {
+        let real_root = canon(&root);
         for p in package::find_packages(&root, 3) {
             let n = links::norm(&p);
-            if by_path.contains_key(&n) {
+            // Klucz po rozwiązaniu junctionów: łącza w Community wskazują prawdziwe ścieżki.
+            let real = links::norm(&p.strip_prefix(&root).map(|r| real_root.join(r)).unwrap_or_else(|_| p.clone()));
+            if by_path.contains_key(&n) || by_path.contains_key(&real) || in_community(&real) {
                 continue;
             }
             let mut group = p.parent().and_then(|g| g.strip_prefix(&root).ok()).map(|g| g.to_string_lossy().into_owned()).unwrap_or_default();
@@ -213,6 +226,7 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
                 let head = folder_of(&root);
                 group = if group.is_empty() { head } else { format!("{head}\\{group}") };
             }
+            by_path.insert(real, cands.len());
             by_path.insert(n, cands.len());
             cands.push(Candidate { path: p, source: "library", library: Some(lib.clone()), group, link: None });
         }
@@ -242,7 +256,7 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
                     continue;
                 }
                 let n = links::norm(&target);
-                if let Some(&i) = by_path.get(&n) {
+                if let Some(&i) = by_path.get(&n).or_else(|| by_path.get(&links::norm(&canon(&target)))) {
                     cands[i].link = Some(path);
                     continue;
                 }
@@ -257,6 +271,9 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
             let Ok(ft) = e.file_type() else { continue };
             if ft.is_dir() {
                 if package::is_package(&path) {
+                    if by_path.contains_key(&links::norm(&path)) {
+                        continue;
+                    }
                     by_path.insert(links::norm(&path), cands.len());
                     cands.push(Candidate { path: path.clone(), source: "community", library: None, group: String::new(), link: None });
                 } else {
@@ -621,6 +638,36 @@ mod tests {
         assert_eq!(s.libraries[0].count, 2);
         assert_eq!(s.libraries[0].missing, vec![gone]);
         assert!(!s.libraries[0].exists);
+    }
+
+    #[test]
+    fn library_overlapping_community_is_not_doubled() {
+        let dir = tempfile::tempdir().unwrap();
+        let packages = dir.path().join("Packages");
+        let community = packages.join("Community");
+        pkg(&community, "native-util", "MISC");
+        let lib_root = dir.path().join("Library");
+        pkg(&lib_root, "lib-aircraft", "AIRCRAFT");
+        // Biblioteka wskazana przez junction – łącza w Community mają prawdziwą ścieżkę.
+        let lib_alias = dir.path().join("Alias");
+        links::create(&lib_alias, &lib_root, Mode::Junction).unwrap();
+        links::create(&community.join("lib-aircraft"), &lib_root.join("lib-aircraft"), Mode::Junction).unwrap();
+        let settings = Settings {
+            custom_community: community.to_string_lossy().into_owned(),
+            libraries: vec![
+                Library { id: "l1".into(), path: lib_alias.to_string_lossy().into_owned(), name: "Lib".into(), folders: vec![] },
+                // Sam Community i jego folder nadrzędny dodane jako biblioteki.
+                Library { id: "l2".into(), path: community.to_string_lossy().into_owned(), name: "Com".into(), folders: vec![packages.to_string_lossy().into_owned()] },
+            ],
+            ..Default::default()
+        };
+        let layout = Layout::new(&settings, None).unwrap();
+        let s = scan(&layout, &settings, &mut Cache::default());
+        let keys: Vec<(&str, &str, bool)> = s.packages.iter().map(|p| (p.key.as_str(), p.source.as_str(), p.enabled)).collect();
+        assert_eq!(s.packages.len(), 2, "{keys:?}");
+        assert!(s.packages.iter().all(|p| p.enabled), "{keys:?}");
+        assert_eq!(s.packages.iter().find(|p| p.key == "lib-aircraft").unwrap().library_id, "l1");
+        assert_eq!(s.packages.iter().find(|p| p.key == "native-util").unwrap().source, "community");
     }
 
     #[test]
