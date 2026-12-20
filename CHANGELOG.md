@@ -1,5 +1,9 @@
 # Zmiany
 
+## 1.9.1
+
+- Poprawka: w widoku „Wszystkie” dodatki mogły pojawiać się podwójnie (jedna kopia wyszarzona, druga włączona). Działo się tak, gdy biblioteka obejmowała folder Community albo była dodana przez junction lub dowiązanie.
+
 ## 1.9.0
 
 - Mapa pokazuje też lotniska bez kodu ICAO: prywatne lądowiska, lądowiska dla śmigłowców i lotniska własne. Wystarczy, że mają nazwę i współrzędne.
