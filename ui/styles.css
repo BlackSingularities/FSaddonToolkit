@@ -698,6 +698,7 @@ details.panel[open] > summary .chev { transform: rotate(90deg); }
 .set-card { padding: var(--sp-3) 0; }
 .set-card > h3 { display: flex; align-items: center; gap: var(--sp-5); margin: 0; padding: var(--sp-7) var(--sp-9) var(--sp-4); font: 600 var(--fs-xl) var(--font-display); }
 .set-card > h3 .ic { color: var(--acc); }
+.set-card > h3 .btn.primary .ic, .banner .btn.primary .ic { color: inherit; }
 .set-row { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-6) var(--sp-9); border-top: 1px solid var(--line); }
 .set-card > h3 + .set-row { border-top: 0; }
 .set-row .grow { flex: 1; min-width: 0; }

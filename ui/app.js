@@ -496,6 +496,7 @@ function viewDashboard(v) {
   v.innerHTML = `
     ${S.status.running ? `<div class="banner warn">${icon('warn')}<div class="grow">${esc(t('simRunningBanner'))}</div></div>` : ''}
     ${sc.suggestedLibraries.length ? `<div class="banner acc">${icon('library')}<div class="grow">${esc(t('suggestedLibBanner', sc.suggestedLibraries.length))}</div><button class="btn sm primary" id="d-sugg">${esc(t('review'))}</button></div>` : ''}
+    ${!sc.suggestedLibraries.length && !S.settings.libraries.length && !S.settings.libraryHintHidden ? `<div class="banner acc">${icon('library')}<div class="grow">${esc(t('libraryHint'))}</div><button class="btn sm primary" id="d-addlib">${icon('plus')}${esc(t('addLibrary'))}</button><button class="btn sm icon ghost" id="d-hidehint" title="${esc(t('hide'))}" aria-label="${esc(t('hide'))}">${icon('close')}</button></div>` : ''}
     <div class="kpis">
       ${kpi('power', t('activeAddons'), `${nf().format(on.length)}<small> / ${nf().format(pk.length)}</small>`, `${pct(on.length, pk.length)}% · ${active ? `${esc(t('profile'))}: <b>${esc(active.name)}</b>` : esc(t('dNoProfile'))}`,
         `<div class="meter">${byCat.filter((c) => c.on.length).map((c) => `<span style="width:${(c.on.length / Math.max(on.length, 1)) * 100}%;background:${c.color}" title="${esc(t('cat_' + c.id))}: ${c.on.length}"></span>`).join('')}</div>`)}
@@ -547,6 +548,8 @@ function viewDashboard(v) {
   $('#d-hist').onclick = () => go('history');
   $('#d-libs').onclick = () => go('settings');
   $('#d-sugg') && ($('#d-sugg').onclick = () => onboarding(true));
+  $('#d-addlib') && ($('#d-addlib').onclick = pickLibrary);
+  $('#d-hidehint') && ($('#d-hidehint').onclick = async () => { S.settings.libraryHintHidden = true; await saveSettings(); renderView(); });
   const toAddons = (patch) => { Object.assign(S.f, { cat: 'all', source: 'all', state: 'all', q: '', fav: false }, patch); go('addons'); };
   $$('[data-go]', v).forEach((r) => (r.onclick = () => go(r.dataset.go)));
   $$('[data-gocat]', v).forEach((c) => (c.onclick = () => toAddons({ cat: c.dataset.gocat })));
@@ -709,6 +712,7 @@ function viewAddons(v) {
   const grouped = S.settings.groupCountry && f.cat === 'airport';
   topbar(t('nav_addons'), esc(t('shownOf', list.length, sc.packages.length, on)),
     `<label class="search">${icon('search')}<input id="q" placeholder="${esc(t('searchPh'))}" value="${esc(f.q)}"><button class="search-x" type="button" tabindex="-1" title="${esc(t('clearSearch'))}" aria-label="${esc(t('clearSearch'))}">${icon('close')}</button><kbd>Ctrl F</kbd></label>
+     <button class="btn" id="a-addlib" title="${esc(t('librariesD'))}">${icon('plus')}${esc(t('addLibrary'))}</button>
      <button class="btn" id="a-install">${icon('download')}${esc(t('install'))}</button>
      <button class="btn icon" id="a-refresh" title="${esc(t('refreshHint'))}">${icon('refresh')}</button>`);
   const countCat = (c) => sc.packages.filter((p) => c === 'all' || catOf(p) === c).length;
@@ -771,6 +775,7 @@ function viewAddons(v) {
   const q = $('#q');
   q.oninput = debounce(() => { f.q = q.value; const pos = q.selectionStart; renderView(); const nq = $('#q'); nq.focus(); nq.setSelectionRange(pos, pos); }, 160);
   $('#a-refresh').onclick = (e) => refresh(e.shiftKey);
+  $('#a-addlib').onclick = pickLibrary;
   $('#a-install').onclick = () => installDialog();
   $$('[data-fcat]', v).forEach((b) => (b.onclick = () => { f.cat = b.dataset.fcat; renderView(); }));
   $$('[data-fstate]', v).forEach((b) => (b.onclick = () => { f.state = b.dataset.fstate; renderView(); }));
@@ -2047,7 +2052,7 @@ function viewSettings(v) {
   v.innerHTML = `<div class="settings">
     <div class="card set-card"><h3>${icon('aircraft')}${esc(t('setSim'))}</h3>
       ${row(esc(t('installation')), esc(t('installationD')), `<select class="inp" id="st-inst">${S.installs.map((i) => `<option value="${i.id}" ${(s.installationId || S.installs[0]?.id) === i.id ? 'selected' : ''}>${esc(i.label)}</option>`).join('') || `<option>${esc(t('noSim'))}</option>`}</select>`)}
-      ${sc.installation ? row(esc(t('packagesPath')), `<span class="mono selectable">${esc(sc.installation.packagesPath)}</span>`, `<button class="btn sm" data-open-path="${esc(sc.installation.packagesPath)}">${icon('folder')}</button>`) : ''}
+      ${sc.installation ? row(esc(t('packagesPath')), `<span class="mono selectable">${esc(sc.installation.packagesPath)}</span><br>${esc(t('packagesPathD'))}`, `<div class="hstack gap-3"><button class="btn sm" id="st-addlib2">${icon('plus')}${esc(t('addLibrary'))}</button><button class="btn sm icon" data-open-path="${esc(sc.installation.packagesPath)}" title="${esc(t('openFolder'))}">${icon('folder')}</button></div>`) : ''}
       ${row(esc(t('customCommunity')), esc(t('customCommunityD')), `<div class="hstack gap-3"><input class="w-280 inp mono" id="st-cc" value="${esc(s.customCommunity)}" placeholder="${esc(t('auto'))}"><button class="btn sm icon" id="st-cc-pick">${icon('folder')}</button></div>`)}
       ${(sc.communities || []).length > 1 ? row(esc(t('targetCommunity')), esc(t('targetCommunityD')), `<select class="inp" id="st-tc">${sc.communities.map((c) => `<option value="${esc(c)}" ${sc.target === c ? 'selected' : ''}>${esc(c.split('\\').pop())}</option>`).join('')}</select>`) : ''}
       ${row(esc(t('simbriefUser')), esc(t('simbriefUserD')), `<input class="w-280 inp mono" id="st-sb" value="${esc(s.simbriefUser || '')}" placeholder="—">`)}
@@ -2102,6 +2107,7 @@ function viewSettings(v) {
   pathField('st-park', 'parking');
   $('#st-tc') && ($('#st-tc').onchange = async (e) => { s.targetCommunity = e.target.value; await saveSettings(); await refresh(); });
   $('#st-addlib').onclick = pickLibrary;
+  $('#st-addlib2') && ($('#st-addlib2').onclick = pickLibrary);
   $$('[data-sugg]', v).forEach((b) => (b.onclick = async () => {
     try { const lib = await invoke('check_library', { path: b.dataset.sugg }); s.libraries.push(lib); await saveSettings(); await refresh(); toast(t('libraryAdded', lib.name)); } catch (e) { toast(errMsg(e), 'bad'); }
   }));
@@ -2195,9 +2201,10 @@ async function onboarding(onlySuggestions = false) {
     title: onlySuggestions ? t('suggestedLib') : t('welcome'),
     body,
     wide: true,
-    actions: [{ label: onlySuggestions ? t('cancel') : t('skip'), value: null }, ...(sugg.length ? [{ label: t('addSelected'), kind: 'primary', value: (w) => $$('[data-sg]:checked', w).map((i) => sugg[+i.dataset.sg].path) }] : [{ label: t('ok'), kind: 'primary', value: [] }])],
+    actions: [{ label: onlySuggestions ? t('cancel') : t('skip'), value: null }, ...(sugg.length ? [{ label: t('addSelected'), kind: 'primary', value: (w) => $$('[data-sg]:checked', w).map((i) => sugg[+i.dataset.sg].path) }] : [{ label: t('addLibrary'), kind: 'primary', value: 'pick' }])],
   });
   S.settings.onboarded = true;
+  if (r === 'pick') { await saveSettings(); await pickLibrary(); return; }
   for (const path of r || []) {
     try { S.settings.libraries.push(await invoke('check_library', { path })); } catch (e) { toast(errMsg(e), 'bad'); }
   }
