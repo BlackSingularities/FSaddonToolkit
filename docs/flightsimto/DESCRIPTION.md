@@ -102,7 +102,7 @@ On first launch the toolkit reads your existing links (for example from MSFS Add
 
 1. Download the archive and extract `FSAddonToolkit_x.y.z_portable.exe` to any folder you like (not Community). There is no installer: just run the .exe. If SmartScreen warns about it, choose More info → Run anyway.
 2. Start **FS Addon Toolkit**. Your simulator installation is detected automatically from `UserCfg.opt`.
-3. In **Settings**, add the folders where you keep your add-ons as libraries. Existing links in Community are picked up and offered automatically.
+3. Click **Add add-on folder** in the **Add-ons** view (or in **Settings**) and pick the folders where you keep your add-ons. Existing links in Community are picked up and offered automatically.
 4. Switch add-ons on and off, and launch the sim straight from the toolkit.
 
 Do **not** put this tool in your Community folder. It is a standalone Windows application.

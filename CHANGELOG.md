@@ -1,5 +1,10 @@
 # Zmiany
 
+## 1.10.0
+
+- Foldery z dodatkami spoza Community są teraz łatwe do znalezienia: przycisk „Dodaj folder z dodatkami” jest w widoku Dodatki, w kreatorze pierwszego uruchomienia i na pulpicie (podpowiedź znika po dodaniu folderu, można ją też ukryć). Dodatki z takiego folderu włącza się i wyłącza jednym kliknięciem, pliki zostają na miejscu.
+- Ustawienia wyjaśniają, że folder pakietów symulatora pochodzi z UserCfg.opt i dlatego nie da się go zmienić w aplikacji, a obok jest przycisk dodania własnego folderu.
+
 ## 1.9.1
 
 - Poprawka: w widoku „Wszystkie” dodatki mogły pojawiać się podwójnie (jedna kopia wyszarzona, druga włączona). Działo się tak, gdy biblioteka obejmowała folder Community albo była dodana przez junction lub dowiązanie.

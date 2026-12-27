@@ -79,6 +79,8 @@ pub struct Settings {
     pub dependency_prompt: String,
     /// Malowania przy wyłączaniu samolotu: "ask" | "all" | "none".
     pub livery_disable: String,
+    /// Podpowiedź na pulpicie o dodatkach spoza Community została ukryta.
+    pub library_hint_hidden: bool,
 }
 
 impl Default for Settings {
@@ -110,6 +112,7 @@ impl Default for Settings {
             simbrief_user: String::new(),
             dependency_prompt: "ask".into(),
             livery_disable: "ask".into(),
+            library_hint_hidden: false,
         }
     }
 }
