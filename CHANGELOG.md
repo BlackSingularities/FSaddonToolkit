@@ -1,5 +1,11 @@
 # Zmiany
 
+## 1.11.0
+
+- Instalacja aktualizuje dodatek tam, gdzie leży, także w podfolderze biblioteki i gdy jest wyłączony. Łącze w Community i stan włączony/wyłączony zostają, nie powstaje druga kopia. Nowe dodatki można od razu zainstalować do podfolderu (np. Hiszpania\Galicja).
+- Stara wersja trafia do kosza dopiero, gdy nowa stoi na miejscu, a przerwana aktualizacja jest cofana przy następnym uruchomieniu. Przy uruchomionym symulatorze zainstalowane dodatki nie są podmieniane.
+- Współpraca z LiDAR Terrain Managerem (opcjonalna): jego foldery robocze nie pokazują się jako dodatki, a biblioteka jest przeglądana do pięciu poziomów podfolderów.
+
 ## 1.10.0
 
 - Foldery z dodatkami spoza Community są teraz łatwe do znalezienia: przycisk „Dodaj folder z dodatkami” jest w widoku Dodatki, w kreatorze pierwszego uruchomienia i na pulpicie (podpowiedź znika po dodaniu folderu, można ją też ukryć). Dodatki z takiego folderu włącza się i wyłącza jednym kliknięciem, pliki zostają na miejscu.

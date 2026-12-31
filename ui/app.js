@@ -1073,6 +1073,17 @@ async function trashDialog(ids) {
 }
 
 // ───────────── Instalacja ─────────────
+/** Podfoldery, które już są w głównych folderach bibliotek (podpowiedzi). */
+function librarySubfolders() {
+  const out = new Set();
+  for (const p of S.scan?.packages || []) {
+    const lib = S.settings.libraries.find((l) => l.id === p.libraryId);
+    const root = lib?.path.replace(/[\\/]+$/, '');
+    if (p.group && root && p.path.toLowerCase() === `${root}\\${p.group}\\${p.folder}`.toLowerCase()) out.add(p.group);
+  }
+  return [...out].sort((a, b) => a.localeCompare(b));
+}
+
 async function installDialog(paths) {
   const libs = S.settings.libraries;
   if (!libs.length) {
@@ -1088,12 +1099,13 @@ async function installDialog(paths) {
     title: t('install'),
     body: `<div class="card list">${paths.slice(0, 8).map((p) => `<div class="row">${icon(/\.(zip|rar|7z)$/i.test(p) ? 'zip' : 'folder')}<div class="grow"><div class="t">${esc(p.split(/[\\/]/).pop())}</div><div class="d mono">${esc(p)}</div></div></div>`).join('')}${paths.length > 8 ? `<div class="row"><div class="grow d">+${paths.length - 8}</div></div>` : ''}</div>
       <label class="field">${esc(t('library'))}<select class="inp" id="in-lib">${S.settings.libraries.map((l) => `<option value="${l.id}">${esc(l.name)} — ${esc(l.path)}</option>`).join('')}</select></label>
+      <label class="field">${esc(t('subfolder'))}<input class="inp" id="in-sub" list="in-subs" placeholder="${esc(t('subfolderHint'))}"><datalist id="in-subs">${librarySubfolders().map((g) => `<option value="${esc(g)}">`).join('')}</datalist></label>
       <label class="check-row"><input type="checkbox" id="in-en" checked>${esc(t('enableAfter'))}</label>
       <label class="check-row"><input type="checkbox" id="in-rep">${esc(t('replaceExisting'))}</label>`,
-    actions: [{ label: t('cancel'), value: null }, { label: t('install'), kind: 'primary', value: (w) => ({ lib: $('#in-lib', w).value, en: $('#in-en', w).checked, rep: $('#in-rep', w).checked }) }],
+    actions: [{ label: t('cancel'), value: null }, { label: t('install'), kind: 'primary', value: (w) => ({ lib: $('#in-lib', w).value, sub: $('#in-sub', w).value.trim(), en: $('#in-en', w).checked, rep: $('#in-rep', w).checked }) }],
   });
   if (!r) return;
-  try { await invoke('install_addons', { paths, libraryId: r.lib, enable: r.en, replace: r.rep }); } catch (e) { toast(errMsg(e), 'bad'); }
+  try { await invoke('install_addons', { paths, libraryId: r.lib, enable: r.en, replace: r.rep, subfolder: r.sub }); } catch (e) { toast(errMsg(e), 'bad'); }
 }
 
 // ───────────── Mapa ─────────────

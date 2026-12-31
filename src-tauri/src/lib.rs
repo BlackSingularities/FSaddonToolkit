@@ -777,6 +777,7 @@ fn install_addons(
     library_id: String,
     enable: bool,
     replace: bool,
+    subfolder: Option<String>,
 ) -> Result<String, String> {
     let state = app.state::<AppState>();
     let settings = state.settings();
@@ -791,6 +792,7 @@ fn install_addons(
                 "Add an add-on library in settings first"
             )
         })?;
+    let dir = install::subfolder(Path::new(&lib.path), &subfolder.unwrap_or_default())?;
     let mut job = Job::new(
         &app,
         &tr!("Instalacja do „{}”", "Installing to “{}”", lib.name),
@@ -804,6 +806,21 @@ fn install_addons(
         let mut installed = vec![];
         {
             let _lock = state.ops.lock().unwrap_or_else(|e| e.into_inner());
+            // Świeży skan: pakiet, który już gdzieś leży, aktualizujemy na miejscu.
+            let present = state.rescan().map(|s| s.packages).unwrap_or_default();
+            let plan = install::Plan {
+                dir,
+                replace,
+                locked: settings.block_while_running && sim::is_running(),
+                present: present
+                    .into_iter()
+                    .map(|p| install::Present {
+                        key: p.key,
+                        path: PathBuf::from(p.path),
+                        enabled: p.enabled,
+                    })
+                    .collect(),
+            };
             for (n, path) in paths.iter().enumerate() {
                 let p = PathBuf::from(path);
                 job.step(n + 1, &p.file_name().unwrap_or_default().to_string_lossy());
@@ -817,9 +834,9 @@ fn install_addons(
                     let _ = app.emit("job", e);
                 };
                 let got = if p.is_dir() {
-                    install::install_folder(&p, &root, replace, &mut errors, &mut tick)
+                    install::install_folder(&p, &root, &plan, &mut errors, &mut tick)
                 } else if install::is_archive(&p) {
-                    install::install_archive(&p, &root, replace, &mut errors, &mut tick)
+                    install::install_archive(&p, &root, &plan, &mut errors, &mut tick)
                 } else {
                     errors.push(tr!(
                         "{}: obsługiwane są foldery oraz archiwa ZIP, RAR i 7z",
@@ -835,8 +852,10 @@ fn install_addons(
         }
         if let Ok(scan) = state.rescan() {
             if enable && !installed.is_empty() {
+                // Zaktualizowane zostają w swoim stanie – włączamy tylko nowe.
                 let ids: Vec<String> = installed
                     .iter()
+                    .filter(|i| !i.replaced)
                     .map(|i| engine::id_of(Path::new(&i.path)))
                     .filter(|id| scan.packages.iter().any(|p| &p.id == id))
                     .collect();
@@ -1317,6 +1336,15 @@ pub fn run() {
                 i18n::set(&s.language);
             }
             update::cleanup_old();
+            // Resztki po instalacji przerwanej wyłączeniem komputera.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                let state = handle.state::<AppState>();
+                let _lock = state.ops.lock().unwrap_or_else(|e| e.into_inner());
+                for root in state.settings().libraries.iter().flat_map(|l| l.roots()) {
+                    install::clean_leftovers(Path::new(root));
+                }
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

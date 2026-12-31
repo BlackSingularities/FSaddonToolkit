@@ -1229,12 +1229,22 @@ pub fn is_package(dir: &Path) -> bool {
     dir.join("manifest.json").is_file()
 }
 
+/// Folder w trakcie instalacji albo odłożona na chwilę stara wersja.
+pub fn is_staging(name: &str) -> bool {
+    [".fsat-", ".ltm-"].iter().any(|p| name.starts_with(p))
+}
+
 /// Pakiety wewnątrz folderu (np. rozpakowane archiwum z dodatkowym poziomem folderów).
 pub fn find_packages(root: &Path, max_depth: usize) -> Vec<PathBuf> {
     let mut out = vec![];
     let mut it = walkdir::WalkDir::new(root).max_depth(max_depth).into_iter();
     while let Some(Ok(e)) = it.next() {
         if !e.file_type().is_dir() {
+            continue;
+        }
+        // Foldery robocze instalacji (nasze i LiDAR Terrain Managera) to nie są pakiety.
+        if e.depth() > 0 && is_staging(&e.file_name().to_string_lossy()) {
+            it.skip_current_dir();
             continue;
         }
         if is_package(e.path()) {

@@ -157,6 +157,9 @@ fn folder_of(path: &Path) -> String {
     path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
+/// Do pięciu poziomów własnych podfolderów w bibliotece (Region\Kraj\…) – tyle samo przegląda LiDAR Terrain Manager.
+pub const LIBRARY_DEPTH: usize = 6;
+
 /// Podbijane przy zmianie sposobu odczytu pakietów – stara pamięć podręczna jest wtedy pomijana.
 pub const CACHE_VERSION: u32 = 9;
 
@@ -213,7 +216,7 @@ pub fn scan(layout: &Layout, settings: &Settings, cache: &mut Cache) -> Scan {
         });
         for root in lib.roots().map(PathBuf::from).filter(|r| r.is_dir()) {
         let real_root = canon(&root);
-        for p in package::find_packages(&root, 3) {
+        for p in package::find_packages(&root, LIBRARY_DEPTH) {
             let n = links::norm(&p);
             // Klucz po rozwiązaniu junctionów: łącza w Community wskazują prawdziwe ścieżki.
             let real = links::norm(&p.strip_prefix(&root).map(|r| real_root.join(r)).unwrap_or_else(|_| p.clone()));
