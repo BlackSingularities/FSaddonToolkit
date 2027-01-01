@@ -26,6 +26,14 @@ Menedżer dodatków **Community** dla **Microsoft Flight Simulator 2024** (i 202
 
 Dodatki mogą leżeć na dowolnych dyskach – w folderze Community albo w **bibliotekach** (np. `H:\Dodatki`). Włączenie dodatku z biblioteki tworzy w Community **połączenie katalogu** (junction) do jego folderu, wyłączenie usuwa samo łącze. Pliki nie są kopiowane ani usuwane, a symulator widzi tylko to, co jest włączone – wczytuje się szybciej i zużywa mniej pamięci.
 
+## Donationware
+
+Aplikację może pobrać każdy, ale bez kodu wysłanego na e-mail nie da się jej aktywować. Dostęp dostają osoby, które wsparły projekt: [buycoffee.to](https://buycoffee.to/adamredzikowski) albo [PayPal](https://paypal.me/AdamRedzikowski). Przy wsparciu wpisz w wiadomości swój adres e-mail albo wyślij go na kontakt@redzikowski.com. Jeden dostęp działa w czterech aplikacjach do MSFS: LiDAR Terrain Manager, OpenTakeoff, FS Addon Toolkit i FS Opendata Scenery. Kod wpisany w jednej odblokowuje pozostałe na tym komputerze.
+
+Robię te aplikacje sam, po godzinach. Wkładałem w nie mnóstwo czasu bez żadnego zwrotu, a w zamian często dostawałem negatywne oceny. W takiej formie ta praca przestała być tego warta, więc rozwijam je dalej dla osób, które ją wspierają.
+
+Masz już FS Addon Toolkit? Dodatki, biblioteki i profile zostają na dysku bez zmian, a włączone dodatki nadal działają w symulatorze.
+
 ## Jak to działa
 
 | Gdzie leży pakiet | Włączenie | Wyłączenie |

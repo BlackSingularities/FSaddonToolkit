@@ -2,6 +2,7 @@
 
 #[macro_use]
 mod i18n;
+mod access;
 mod airports;
 mod bgl;
 mod engine;
@@ -1300,6 +1301,53 @@ async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    access::init();
+    let commands: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
+        app_info,
+        get_settings,
+        set_language,
+        save_settings,
+        check_library,
+        installations,
+        official_airport_markers,
+        scan,
+        set_enabled,
+        apply_changes,
+        history,
+        undo_batch,
+        get_profiles,
+        save_profiles,
+        write_text,
+        read_text,
+        thumb,
+        package_details,
+        generate_layout,
+        trash_packages,
+        relocate,
+        install_addons,
+        health,
+        ignored_findings,
+        ignore_finding,
+        restore_finding,
+        fix_issue,
+        official_list,
+        official_set,
+        official_readonly,
+        official_backups,
+        official_restore,
+        sim_status,
+        launch_sim,
+        airport_search,
+        simbrief_fetch,
+        check_update,
+        install_update,
+        access::access_state,
+        access::access_check,
+        access::access_found,
+        access::access_send,
+        access::access_verify,
+        access::access_sign_out,
+    ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
@@ -1347,46 +1395,13 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            app_info,
-            get_settings,
-            set_language,
-            save_settings,
-            check_library,
-            installations,
-            official_airport_markers,
-            scan,
-            set_enabled,
-            apply_changes,
-            history,
-            undo_batch,
-            get_profiles,
-            save_profiles,
-            write_text,
-            read_text,
-            thumb,
-            package_details,
-            generate_layout,
-            trash_packages,
-            relocate,
-            install_addons,
-            health,
-            ignored_findings,
-            ignore_finding,
-            restore_finding,
-            fix_issue,
-            official_list,
-            official_set,
-            official_readonly,
-            official_backups,
-            official_restore,
-            sim_status,
-            launch_sim,
-            airport_search,
-            simbrief_fetch,
-            check_update,
-            install_update,
-        ])
+        .invoke_handler(move |invoke| {
+            if access::allows(invoke.message.command()) {
+                return commands(invoke);
+            }
+            invoke.resolver.reject(tr!("Aplikacja czeka na aktywację kodem z maila", "The app is waiting to be activated with a code from an e-mail"));
+            true
+        })
         .run(tauri::generate_context!())
         .expect("błąd uruchomienia aplikacji");
 }

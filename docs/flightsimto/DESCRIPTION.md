@@ -6,7 +6,7 @@ FS Addon Toolkit – Community Add-on Manager for MSFS 2024 & 2020
 
 ## Short description
 
-Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map (official ones included), switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights, no installer: a single portable .exe.
+Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map (official ones included), switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights. Donationware: free to download, activated with a code from an e-mail.
 
 ## Tags
 
@@ -18,7 +18,15 @@ add-on manager, portable, community folder, utility, tool, profiles, scenery, ai
 
 **Your Community folder, finally under control.**
 
-FS Addon Toolkit is a free, open-source add-on manager for Microsoft Flight Simulator 2024 and 2020 (Steam and Microsoft Store). Keep your add-ons on any drive, in as many libraries as you like, and decide with a single click what the simulator loads. Fewer active add-ons mean faster loading, less memory used and fewer conflicts, and nothing is ever copied or deleted along the way.
+FS Addon Toolkit is an add-on manager for Microsoft Flight Simulator 2024 and 2020 (Steam and Microsoft Store). Keep your add-ons on any drive, in as many libraries as you like, and decide with a single click what the simulator loads. Fewer active add-ons mean faster loading, less memory used and fewer conflicts, and nothing is ever copied or deleted along the way.
+
+### Donationware
+
+Anyone can download the app, but it cannot be activated without a code sent by e-mail. Access is for people who have supported the project: [buy me a coffee](https://buycoffee.to/adamredzikowski) or [PayPal](https://paypal.me/AdamRedzikowski). Put your e-mail address in the message, or send it to kontakt@redzikowski.com. One access works in four MSFS apps: LiDAR Terrain Manager, OpenTakeoff, FS Addon Toolkit and FS Opendata Scenery. A code entered in one unlocks the others on that computer.
+
+I make these apps alone, after hours. I put a great deal of time into them with nothing in return, and often got negative ratings instead. In that form the work was no longer worth it, so I keep developing them for the people who support it.
+
+Already using it? Your add-ons, libraries and profiles stay on your disk unchanged, and enabled add-ons keep working in the simulator.
 
 ### New in 1.9.0
 
@@ -125,10 +133,9 @@ You can browse, plan and build profiles at any time. Changes are blocked while M
 
 ### Feedback
 
-Found a bug or have an idea? Use **Report a problem or suggest a feature** in the app’s Settings, or open an issue on GitHub. Every report is read.
+Found a bug or have an idea? Use **Report a problem or suggest a feature** in the app’s Settings. Every report is read.
 
 - Website: https://redzikowski.com/portfolio/fsaddontoolkit
-- Source code (MIT): https://github.com/BlackSingularities/FSaddonToolkit
 
 *Microsoft Flight Simulator is a trademark of Microsoft Corporation. FS Addon Toolkit is an independent project and is not affiliated with Microsoft or Asobo Studio. The airport database comes from OurAirports (public domain).*
 

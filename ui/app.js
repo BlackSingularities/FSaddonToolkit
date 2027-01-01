@@ -2,6 +2,7 @@
 import { icon } from './icons.js';
 import { t, setLang, lang, historyLabel } from './i18n.js';
 import { initFeedback, openFeedback } from './feedback.js';
+import { requireAccess, accessRow, bindAccessRow } from './access.js';
 import { communityPointsWithoutOfficialDuplicates, markerFillColor } from './map-airports.mjs';
 
 const T = window.__TAURI__;
@@ -2056,6 +2057,7 @@ async function pickLibrary() {
 }
 function viewSettings(v) {
   const s = S.settings;
+  const access = accessRow();
   const sc = S.scan;
   topbar(t('nav_settings'));
   const sw = (k) => `<button class="switch ${s[k] ? 'on' : ''}" data-swk="${k}"></button>`;
@@ -2101,6 +2103,7 @@ function viewSettings(v) {
     </div>
     <div class="card set-card"><h3>${icon('info')}${esc(t('about'))}</h3>
       ${row(`FS Addon Toolkit ${esc(S.info.version)}${S.info.installKind === 'portable' ? ` <span class="tag">${esc(t('portable'))}</span>` : ''}`, esc(t('aboutD')), `<button class="btn sm" id="st-upd">${icon('update')}${esc(t('checkUpdates'))}</button>`)}
+      ${row(access.title, access.text, access.button)}
       ${row(esc(t('shortcuts')), esc(t('shortcutsD')), '')}
       ${row(esc(t('dataDir')), `<span class="mono selectable">${esc(S.info.dataDir)}</span>`, `<button class="btn sm icon" data-open-path="${esc(S.info.dataDir)}">${icon('folder')}</button>`)}
       ${row(esc(t('airportDb')), esc(t('airportDbD', nf().format(S.info.airports))), '')}
@@ -2188,6 +2191,7 @@ function viewSettings(v) {
   $('#st-coffee').onclick = () => opener.openUrl('https://buycoffee.to/adamredzikowski');
   $('#st-paypal').onclick = () => opener.openUrl('https://paypal.me/AdamRedzikowski');
   $('#st-feedback').onclick = () => openFeedback();
+  bindAccessRow();
 }
 function applyTheme() {
   const s = S.settings;
@@ -2282,7 +2286,7 @@ window.addEventListener('focus', debounce(async () => {
 // ───────────── Start ─────────────
 (async function init() {
   try {
-    [S.info, S.settings, S.installs, S.profiles] = await Promise.all([invoke('app_info'), invoke('get_settings'), invoke('installations'), invoke('get_profiles')]);
+    [S.info, S.settings] = await Promise.all([invoke('app_info'), invoke('get_settings')]);
   } catch (e) { toast(errMsg(e), 'bad'); }
   // Dopóki użytkownik nie wybierze języka sam, idziemy za językiem systemu (polski tylko na polskim Windowsie).
   if (!S.settings.languagePicked || !S.settings.language) {
@@ -2294,6 +2298,14 @@ window.addEventListener('focus', debounce(async () => {
   await invoke('set_language', { code: S.settings.language }).catch(() => {});
   S.f.sort = S.settings.sort || 'title';
   applyTheme();
+  if (S.settings.autoUpdateCheck) setTimeout(() => checkUpdate(true), 4000);
+  await requireAccess({
+    invoke, appName: 'FS Addon Toolkit', lang, dialog,
+    setLang: (l) => { S.settings.language = l; S.settings.languagePicked = true; setLang(l); invoke('set_language', { code: l }).catch(() => {}); invoke('save_settings', { settings: S.settings }).catch(() => {}); },
+    openUrl: (u) => opener.openUrl(u), feedback: openFeedback, update: () => checkUpdate(false),
+    data: { text: () => t('accessData') },
+  });
+  try { [S.installs, S.profiles] = await Promise.all([invoke('installations'), invoke('get_profiles')]); } catch (e) { toast(errMsg(e), 'bad'); }
   renderRail();
   renderView();
   setupDrop();
@@ -2304,5 +2316,4 @@ window.addEventListener('focus', debounce(async () => {
   pollStatus();
   setInterval(pollStatus, 15000);
   if (!S.settings.onboarded) onboarding();
-  if (S.settings.autoUpdateCheck) setTimeout(() => checkUpdate(true), 4000);
 })();

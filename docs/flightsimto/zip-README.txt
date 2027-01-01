@@ -1,5 +1,5 @@
 FS Addon Toolkit {VERSION}
-Free Community add-on manager for Microsoft Flight Simulator 2024 and 2020
+Community add-on manager for Microsoft Flight Simulator 2024 and 2020
 Design and development: redzikowski.com
 
 ==============================================================================
@@ -69,8 +69,7 @@ History or with Ctrl+Z.
 - You can also check by hand: Settings -> Check for updates.
 - Your settings, profiles and history stay where they are
   (%APPDATA%\com.blacksingularities.fsaddontoolkit).
-- New versions are also posted on flightsim.to and on GitHub:
-  https://github.com/BlackSingularities/FSaddonToolkit/releases
+- New versions are also posted on flightsim.to.
 
 ==============================================================================
  4. UNINSTALLING
@@ -84,14 +83,28 @@ To remove them first, disable the add-ons in the toolkit (or use
 Light mode / an empty profile) before deleting the program.
 
 ==============================================================================
- 5. FEEDBACK
+ 5. DONATIONWARE: ACTIVATION WITH A CODE FROM AN E-MAIL
+==============================================================================
+
+It is donationware. Anyone can download it, but it cannot be activated
+without a code sent by e-mail. Access is for people who have supported the
+project:
+
+  https://buycoffee.to/adamredzikowski
+  https://paypal.me/AdamRedzikowski
+
+Put your e-mail address in the message, or send it to
+kontakt@redzikowski.com. One access works in LiDAR Terrain Manager,
+OpenTakeoff, FS Addon Toolkit and FS Opendata Scenery.
+
+==============================================================================
+ 6. FEEDBACK
 ==============================================================================
 
 Bug reports and ideas: comments on flightsim.to, the "Report a problem
-or suggest a feature" form in Settings, or an issue on GitHub.
+or suggest a feature" form in Settings.
 
   Website:     https://redzikowski.com/portfolio/fsaddontoolkit
-  Source code: https://github.com/BlackSingularities/FSaddonToolkit (MIT)
 
 Microsoft Flight Simulator is a trademark of Microsoft Corporation.
 FS Addon Toolkit is an independent project and is not affiliated with
@@ -110,6 +123,11 @@ W Ustawieniach dodaj foldery z dodatkami jako biblioteki. Włączenie dodatku
 tworzy w Community łącze (junction) do jego folderu, wyłączenie usuwa tylko
 łącze - pliki nigdy nie są kopiowane ani kasowane. Nie wrzucaj programu do
 folderu Community.
+
+Donationware: aplikację może pobrać każdy, ale bez kodu z maila nie da się jej
+aktywować. Dostęp dostają osoby, które wsparły projekt (buycoffee.to/adamredzikowski
+albo paypal.me/AdamRedzikowski). Adres e-mail wpisz w wiadomości przy wsparciu albo
+wyślij na kontakt@redzikowski.com.
 
 Aktualizacje: program sam sprawdza nowe wersje i podmienia swój plik .exe
 na nowy - ustawienia, profile i historia zostają. Pobierasz tylko raz.
