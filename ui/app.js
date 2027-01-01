@@ -334,6 +334,21 @@ async function toggle(ids, on, label) {
     renderView();
   }
 }
+// Z ekranu aktywacji: backend sam wybiera lotniska, bo reszta poleceń czeka na kod.
+let airportsBusy = false;
+async function enableAllAirports() {
+  if (airportsBusy) return;
+  airportsBusy = true;
+  try {
+    const plan = await invoke('enable_all_airports', { run: false });
+    if (!plan.airports && !plan.dependencies) { toast(t('allAirportsOn')); return; }
+    const body = `<div>${esc(t('allAirportsQ', plan.airports))}</div>${plan.dependencies ? `<div>${esc(t('allAirportsDeps', plan.dependencies))}</div>` : ''}<div class="faint">${esc(t('allAirportsHint'))}</div>`;
+    if ((await confirmBox(t('allAirports'), body, t('allAirportsGo'))) !== true) return;
+    const { result } = await invoke('enable_all_airports', { run: true });
+    // „Cofnij” działa dopiero po aktywacji, więc nie ma go w powiadomieniu
+    opErrors({ errors: result.errors }, t('enabledN', result.changed));
+  } catch (e) { toast(errMsg(e), 'bad'); } finally { airportsBusy = false; }
+}
 async function applyChanges(enable, disable, label, okMsg) {
   if (!enable.length && !disable.length) { toast(t('nothingToChange'), 'warn'); return null; }
   try {
@@ -2303,7 +2318,7 @@ window.addEventListener('focus', debounce(async () => {
     invoke, appName: 'FS Addon Toolkit', lang, dialog,
     setLang: (l) => { S.settings.language = l; S.settings.languagePicked = true; setLang(l); invoke('set_language', { code: l }).catch(() => {}); invoke('save_settings', { settings: S.settings }).catch(() => {}); },
     openUrl: (u) => opener.openUrl(u), feedback: openFeedback, update: () => checkUpdate(false),
-    data: { text: () => t('accessData') },
+    data: { text: () => t('accessData'), label: () => t('allAirports'), run: enableAllAirports },
   });
   try { [S.installs, S.profiles] = await Promise.all([invoke('installations'), invoke('get_profiles')]); } catch (e) { toast(errMsg(e), 'bad'); }
   renderRail();

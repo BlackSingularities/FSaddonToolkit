@@ -459,6 +459,31 @@ pub fn enable(layout: &Layout, all: &[Pkg], p: &Pkg, journal: &mut Journal) -> R
     Ok(true)
 }
 
+/// Wyłączone paczki z lotniskami: po jednej kopii każdej (najpierw z biblioteki), bez tych, które mają już włączoną kopię.
+/// Z `with_deps` druga lista to wyłączone pakiety, których te lotniska wymagają, także pośrednio.
+pub fn airports_off(all: &[Pkg], with_deps: bool) -> (Vec<String>, Vec<String>) {
+    let mut seen: HashSet<&str> = all.iter().filter(|p| p.enabled).map(|p| p.key.as_str()).collect();
+    let mut off: Vec<&Pkg> = all.iter().filter(|p| !p.enabled).collect();
+    off.sort_by_key(|p| p.source != "library");
+    let is_airport = |p: &Pkg| if p.meta.category.is_empty() { p.info.category == "airport" } else { p.meta.category == "airport" };
+    let airports: Vec<&Pkg> = off.iter().copied().filter(|p| is_airport(p) && seen.insert(p.key.as_str())).collect();
+    let mut deps: Vec<&Pkg> = vec![];
+    // Włączone lotnisko też może czekać na wyłączoną bibliotekę obiektów.
+    let mut queue: Vec<&Pkg> = if with_deps { airports.iter().copied().chain(all.iter().filter(|p| p.enabled && is_airport(p))).collect() } else { vec![] };
+    while let Some(p) = queue.pop() {
+        for (key, _) in p.requires() {
+            if let Some(d) = off.iter().copied().find(|d| d.key == key) {
+                if seen.insert(d.key.as_str()) {
+                    deps.push(d);
+                    queue.push(d);
+                }
+            }
+        }
+    }
+    let ids = |list: Vec<&Pkg>| list.into_iter().map(|p| p.id.clone()).collect();
+    (ids(airports), ids(deps))
+}
+
 pub fn disable(layout: &Layout, p: &Pkg, journal: &mut Journal) -> Result<bool, String> {
     if !p.enabled {
         return Ok(false);
@@ -616,6 +641,45 @@ mod tests {
             meta: PackageMeta { requires: vec!["vendor-lib".into(), "mesh-pl".into(), "scenery-epkk".into()], ..Default::default() },
         };
         assert_eq!(p.requires(), vec![("vendor-lib".to_string(), false), ("mesh-pl".to_string(), true)]);
+    }
+
+    #[test]
+    fn airports_off_picks_one_copy_with_dependencies() {
+        let p = |id: &str, key: &str, source: &str, category: &str, enabled: bool, requires: &[&str]| Pkg {
+            id: id.into(),
+            key: key.into(),
+            folder: key.into(),
+            path: String::new(),
+            source: source.into(),
+            library_id: String::new(),
+            library_name: String::new(),
+            group: String::new(),
+            enabled,
+            link: String::new(),
+            info: crate::package::PackageInfo { category: category.into(), ..Default::default() },
+            meta: PackageMeta { requires: requires.iter().map(|r| r.to_string()).collect(), ..Default::default() },
+        };
+        let mut own = p("own", "strip", "library", "scenery", false, &[]);
+        own.meta.category = "airport".into();
+        let mut moved = p("moved", "not-airport", "library", "airport", false, &[]);
+        moved.meta.category = "scenery".into();
+        let all = [
+            p("parked", "epkk", "parking", "airport", false, &[]),
+            p("lib", "epkk", "library", "airport", false, &["objects", "missing"]),
+            p("objects", "objects", "library", "library", false, &["textures"]),
+            p("textures", "textures", "library", "library", false, &["objects"]),
+            p("on", "epwa", "community", "airport", true, &["epwa-lib"]),
+            p("copy", "epwa", "library", "airport", false, &[]),
+            p("epwa-lib", "epwa-lib", "library", "library", false, &[]),
+            p("plane", "a320", "library", "aircraft", false, &[]),
+            own,
+            moved,
+        ];
+        let (airports, mut deps) = airports_off(&all, true);
+        deps.sort();
+        assert_eq!(airports, ["lib", "own"]);
+        assert_eq!(deps, ["epwa-lib", "objects", "textures"]);
+        assert!(airports_off(&all, false).1.is_empty());
     }
 
     #[test]

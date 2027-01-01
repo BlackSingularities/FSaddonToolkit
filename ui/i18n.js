@@ -1,7 +1,9 @@
 // Teksty interfejsu (polski i angielski). `{0}`, `{1}` – kolejne argumenty t().
 
 const PL = {
-  accessData: 'Twoje dodatki, biblioteki i profile zostają na dysku bez zmian, a włączone dodatki nadal działają w symulatorze.',
+  accessData: 'Twoje dodatki, biblioteki i profile zostają na dysku bez zmian, a włączone dodatki nadal działają w symulatorze. Wszystkie lotniska włączysz od razu, bez kodu.',
+  allAirports: 'Włącz wszystkie lotniska', allAirportsGo: 'Włącz', allAirportsQ: 'Wyłączone lotniska do włączenia: {0}.', allAirportsDeps: 'Razem z nimi włączą się pakiety, których wymagają: {0}.',
+  allAirportsHint: 'Samoloty i pozostałe dodatki zostają bez zmian. Wyłączać lotniska i cofać zmiany można po aktywacji.', allAirportsOn: 'Wszystkie lotniska są już włączone', lblAllAirports: 'Wszystkie lotniska',
   profileScope: 'Czym zarządza profil', profileScopeHint: 'Pakietów z odznaczonych kategorii profil nie włącza ani nie wyłącza – np. same lotniska, bez ruszania samolotów.',
   scopeOnly: 'Tylko: {0} – reszta zostaje bez zmian',
   liveryQOn: 'Malowania do: {0}', liveryQOff: 'Wyłączyć też malowania? {0}', liveryQOnD: 'Ten samolot ma {0} jako osobne dodatki. Które włączyć razem z nim?', liv1: 'malowanie', liv2: 'malowania', liv5: 'malowań',
@@ -134,7 +136,9 @@ const PL = {
 };
 
 const EN = {
-  accessData: 'Your add-ons, libraries and profiles stay on your disk unchanged, and enabled add-ons keep working in the simulator.',
+  accessData: 'Your add-ons, libraries and profiles stay on your disk unchanged, and enabled add-ons keep working in the simulator. You can enable all airports right away, without a code.',
+  allAirports: 'Enable all airports', allAirportsGo: 'Enable', allAirportsQ: 'Disabled airports to enable: {0}.', allAirportsDeps: 'Packages they require will be enabled too: {0}.',
+  allAirportsHint: 'Aircraft and other add-ons stay as they are. Disabling airports and undoing changes is possible after activation.', allAirportsOn: 'All airports are already enabled', lblAllAirports: 'All airports',
   profileScope: 'What the profile manages', profileScopeHint: 'Packages from unchecked categories are never enabled or disabled by the profile – e.g. airports only, aircraft untouched.',
   scopeOnly: 'Only: {0} – everything else stays as it is',
   liveryQOn: 'Liveries for: {0}', liveryQOff: 'Disable liveries too? {0}', liveryQOnD: 'This aircraft has {0} as separate add-ons. Which should be enabled with it?', liv1: 'livery', liv2: 'liveries', liv5: 'liveries',
@@ -281,7 +285,7 @@ export function t(key, ...args) {
 
 // Etykiety historii są zapisywane na dysku w języku z chwili operacji. Znane polskie etykiety
 // (z interfejsu i z backendu) pokazujemy w bieżącym języku – reszta (np. nazwy profili) zostaje bez zmian.
-const LABEL_KEYS = ['lblEnable', 'lblDisable', 'lblBulkEnable', 'lblBulkDisable', 'lblMapArea', 'lblMapSel', 'lblFlight', 'lightMode'];
+const LABEL_KEYS = ['lblEnable', 'lblDisable', 'lblBulkEnable', 'lblBulkDisable', 'lblMapArea', 'lblMapSel', 'lblFlight', 'lblAllAirports', 'lightMode'];
 const BACKEND_LABELS = [
   ['Włączenie zależności', 'Enable dependency'], ['Usunięcie duplikatów', 'Remove duplicates'], ['Pakiety oficjalne', 'Official packages'],
   ['Przenoszenie do „', 'Moving to “'], ['Instalacja do „', 'Installing to “'],
