@@ -15,8 +15,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const BASE: &str = "https://redzikowski.com/api/msfs-app";
 const APP: &str = "fsaddontoolkit";
-/// Polecenia działające bez dostępu: ustawienia, aktualizacje.
-const ALLOWED: &[&str] = &["app_info", "get_settings", "save_settings", "set_language", "check_update", "install_update"];
+/// Polecenia działające bez dostępu: ustawienia, aktualizacje i włączenie wszystkich lotnisk.
+const ALLOWED: &[&str] = &["app_info", "get_settings", "save_settings", "set_language", "check_update", "install_update", "enable_all_airports"];
 
 /// Bez internetu aplikacja działa tyle od ostatniego potwierdzenia dostępu.
 const OFFLINE_MS: i64 = 30 * 24 * 3600 * 1000;
@@ -311,6 +311,7 @@ mod tests {
     #[test]
     fn locked_app_runs_only_listed_commands() {
         assert!(allows("access_verify") && allows("check_update") && allows("get_settings"));
-        assert!(!allows("set_enabled"));
+        assert!(allows("enable_all_airports"));
+        assert!(!allows("set_enabled") && !allows("apply_changes") && !allows("undo_batch"));
     }
 }

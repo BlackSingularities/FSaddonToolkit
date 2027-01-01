@@ -408,6 +408,38 @@ async fn set_enabled(
     .map_err(|e| e.to_string())?
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AirportsOut {
+    airports: usize,
+    dependencies: usize,
+    /// Brak, gdy to tylko podgląd.
+    result: Option<OpResult>,
+}
+
+/// Włącza wszystkie lotniska naraz. Działa też przed aktywacją (`access::ALLOWED`), żeby po aktualizacji nikt nie
+/// został z częścią lotnisk – dlatego sam wybiera pakiety i nie przyjmuje listy. Bez `run` tylko liczy.
+#[tauri::command]
+async fn enable_all_airports(app: AppHandle, run: bool) -> Result<AirportsOut, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let settings = state.settings();
+        state.guard_sim(&settings)?;
+        let scan = state.rescan()?;
+        let (mut ids, deps) = engine::airports_off(&scan.packages, settings.dependency_prompt != "none");
+        let (airports, dependencies) = (ids.len(), deps.len());
+        ids.extend(deps);
+        let result = if run {
+            Some(apply(&state, &ids, &[], &tr!("Wszystkie lotniska", "All airports"))?)
+        } else {
+            None
+        };
+        Ok(AirportsOut { airports, dependencies, result })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn apply_changes(
     app: AppHandle,
@@ -1312,6 +1344,7 @@ pub fn run() {
         official_airport_markers,
         scan,
         set_enabled,
+        enable_all_airports,
         apply_changes,
         history,
         undo_batch,
