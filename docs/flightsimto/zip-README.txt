@@ -83,12 +83,12 @@ To remove them first, disable the add-ons in the toolkit (or use
 Light mode / an empty profile) before deleting the program.
 
 ==============================================================================
- 5. DONATIONWARE: ACTIVATION WITH A CODE FROM AN E-MAIL
+ 5. FOR SUPPORTERS: ACTIVATION WITH A CODE FROM AN E-MAIL
 ==============================================================================
 
-It is donationware. Anyone can download it, but it cannot be activated
-without a code sent by e-mail. Access is for people who have supported the
-project:
+The program is made for the people who support it. Anyone can download it,
+but it cannot be activated without a code sent by e-mail. Access is for
+people who have supported the project:
 
   https://buycoffee.to/adamredzikowski
   https://paypal.me/AdamRedzikowski
@@ -124,7 +124,7 @@ tworzy w Community łącze (junction) do jego folderu, wyłączenie usuwa tylko
 łącze - pliki nigdy nie są kopiowane ani kasowane. Nie wrzucaj programu do
 folderu Community.
 
-Donationware: aplikację może pobrać każdy, ale bez kodu z maila nie da się jej
+Dla wspierających: aplikację może pobrać każdy, ale bez kodu z maila nie da się jej
 aktywować. Dostęp dostają osoby, które wsparły projekt (buycoffee.to/adamredzikowski
 albo paypal.me/AdamRedzikowski). Adres e-mail wpisz w wiadomości przy wsparciu albo
 wyślij na kontakt@redzikowski.com.

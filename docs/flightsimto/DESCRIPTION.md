@@ -6,7 +6,7 @@ FS Addon Toolkit – Community Add-on Manager for MSFS 2024 & 2020
 
 ## Short description
 
-Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map (official ones included), switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights. Donationware: free to download, activated with a code from an e-mail.
+Turn add-ons on and off with one click. Keep them on any drive, see every airport on a map (official ones included), switch whole setups with profiles and prepare each flight with only the scenery you need. No copying, no admin rights. Made for supporters: free to download, activated with a code sent by e-mail.
 
 ## Tags
 
@@ -20,7 +20,7 @@ add-on manager, portable, community folder, utility, tool, profiles, scenery, ai
 
 FS Addon Toolkit is an add-on manager for Microsoft Flight Simulator 2024 and 2020 (Steam and Microsoft Store). Keep your add-ons on any drive, in as many libraries as you like, and decide with a single click what the simulator loads. Fewer active add-ons mean faster loading, less memory used and fewer conflicts, and nothing is ever copied or deleted along the way.
 
-### Donationware
+### Made for supporters
 
 Anyone can download the app, but it cannot be activated without a code sent by e-mail. Access is for people who have supported the project: [buy me a coffee](https://buycoffee.to/adamredzikowski) or [PayPal](https://paypal.me/AdamRedzikowski). Put your e-mail address in the message, or send it to kontakt@redzikowski.com. One access works in four MSFS apps: LiDAR Terrain Manager, OpenTakeoff, FS Addon Toolkit and FS Opendata Scenery. A code entered in one unlocks the others on that computer.
 

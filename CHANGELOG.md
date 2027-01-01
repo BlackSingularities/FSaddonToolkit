@@ -2,7 +2,7 @@
 
 ## 1.12.0
 
-- Aplikacja jest teraz donationware. Pobrać może ją każdy, ale do działania potrzebuje kodu z maila. Dostęp dostają osoby, które wsparły projekt.
+- Aplikacja jest teraz dla osób, które wspierają projekt. Pobrać może ją każdy, a do działania potrzebuje kodu z maila.
 - Jeden dostęp działa w czterech aplikacjach do MSFS: LiDAR Terrain Manager, OpenTakeoff, FS Addon Toolkit i FS Opendata Scenery. Kod wpisany w jednej odblokowuje pozostałe na tym komputerze.
 - Dotychczasowe dodatki, biblioteki i profile zostają na dysku bez zmian, a włączone dodatki nadal działają w symulatorze.
 - Po aktywacji aplikacja działa do 30 dni bez internetu.
