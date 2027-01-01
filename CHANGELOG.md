@@ -1,5 +1,10 @@
 # Zmiany
 
+## 2.0.0
+
+- Ekran aktywacji ma przycisk „Włącz wszystkie lotniska”, który działa bez kodu. Po aktualizacji nikt nie zostaje z częścią wyłączonych lotnisk do czasu otrzymania dostępu.
+- Razem z lotniskami włączają się pakiety, których wymagają (chyba że w ustawieniach zależności mają zostać bez zmian). Samoloty i pozostałe dodatki zostają bez zmian.
+
 ## 1.12.0
 
 - Aplikacja jest teraz dla osób, które wspierają projekt. Pobrać może ją każdy, a do działania potrzebuje kodu z maila.
